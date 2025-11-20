@@ -1700,11 +1700,17 @@ Lambda::Lambda(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env)
 , m_env{env}
 {}
 
+// -*-
+Lambda::Lambda(const Lambda& other) noexcept
+: m_params{other.m_params}
+, m_body{other.m_body}
+, m_env{other.m_env}
+{}
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
-Lambda::Lambda(const Lambda& other) noexcept{}
 Lambda::Lambda(Lambda&& other) noexcept{}
 Lambda& Lambda::operator=(const Lambda& other) noexcept{}
 Lambda& Lambda::operator=(Lambda&& other) noexcept{}
