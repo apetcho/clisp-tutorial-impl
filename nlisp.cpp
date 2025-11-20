@@ -1194,11 +1194,18 @@ String::String(String&& other) noexcept
 : m_val{std::move(other.m_val)}
 {}
 
+// -*-
+String& String::operator=(const String& other) noexcept{
+    if(this != &other){
+        this->m_val = other.m_val;
+    }
+    return *this;
+}
+
 /*
 // -*-
 class String final : public Object{
 public:
-String& String::operator=(const String& other) noexcept{}
 String& String::operator=(String&& other) noexcept{}
 String::~String(){}
 
