@@ -1470,11 +1470,15 @@ Vec<Self> List::as_vec(void) const{
     return this->m_val;
 }
 
+// -*-
+Vec<Self> List::as_vec(void){
+    return this->m_val;
+}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
-Vec<Self> List::as_vec(void){}
 
 List operator+(const List& lhs, const List& rhs){}
 
