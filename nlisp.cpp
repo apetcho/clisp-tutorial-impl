@@ -1863,12 +1863,30 @@ Str Function::str(void) const{
     return stream.str();
 }
 
+// -*-
+Str Function::repr(void) const{
+    std::stringstream stream;
+    stream << "(fun " << this->m_name.str();
+    if(this->m_params.size()==0){
+        stream << "()\n";
+    }else{
+        stream << "(";
+        for(auto i=0; i < this->m_params.size(); i++){
+            stream << this->m_params[i].repr();
+            if(i < this->m_params.size()-1){ stream << " "; }
+        }
+        stream << ")\n";
+    }
+    auto xs = List(this->m_body);
+    stream << xs.repr() << ")";
+    return stream.str();
+}
+
 /*
 class Function final : public Closure{
 public:
 
 
-Str Function::repr(void) const{}
 
 Self Function::call(const Vec<Self>& argv){}
 const Function::Symbol& name(void) const{}
