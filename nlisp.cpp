@@ -1736,11 +1736,15 @@ Lambda& Lambda::operator=(Lambda&& other) noexcept{
 
 // -*-
 Symbol Lambda::type(void) const{ return Symbol("lambda");}
+
+// -*-
+Lambda::~Lambda(){}
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
-Lambda::~Lambda(){}
+
 
 bool Lambda::is_callable(void) const{}
 bool Lambda::is_closure(void) const{}
