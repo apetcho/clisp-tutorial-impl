@@ -1229,12 +1229,14 @@ String::operator Str(){
     return this->m_val;
 }
 
+// -*-
+String::operator Str() const{
+    return this->m_val;
+}
 /*
 // -*-
 class String final : public Object{
 public:
-String::operator Str() const{}
-
 String operator+(const String& lhs, const String& rhs){}
 bool operator==(const String& lhs, const String& rhs){}
 bool operator!=(const String& lhs, const String& rhs){}
