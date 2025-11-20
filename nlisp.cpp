@@ -1547,7 +1547,7 @@ bool Builtin::is_builtin(void) const{ return true; }
 Str Builtin::str(void) const{
     std::stringstream stream;
     stream << "<builtin::" << this->name().str();
-    stream << " at 0x" << std::hex << this->m_cfun << ">";
+    stream << " at " << std::hex << this->m_cfun << ">";
     return stream.str();
 }
 
@@ -1647,10 +1647,17 @@ bool KeywordFn::is_callable(void) const{ return true; }
 // -*-
 bool KeywordFn::is_keyword(void) const{ return true; }
 
+// -*-
+Str KeywordFn::str(void) const{
+    std::stringstream stream;
+    stream << "<keyword::" << this->name().str();
+    stream << " at " << std::hex << this->m_kfun << ">";
+    return stream.str();
+}
+
 /*
 class KeywordFn final : public Callable{
 public:
-Str str(void) const{}
 Str repr(void) const{}
 
 Self KeywordFn::call(NLisp& nlisp, const Vec<Self>& argv){}
