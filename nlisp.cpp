@@ -1644,10 +1644,12 @@ Symbol KeywordFn::type(void) const{
 // -*-
 bool KeywordFn::is_callable(void) const{ return true; }
 
+// -*-
+bool KeywordFn::is_keyword(void) const{ return true; }
+
 /*
 class KeywordFn final : public Callable{
 public:
-bool KeywordFn::is_keyword(void) const{}
 Str str(void) const{}
 Str repr(void) const{}
 
