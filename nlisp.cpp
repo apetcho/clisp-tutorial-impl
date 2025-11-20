@@ -1882,14 +1882,13 @@ Str Function::repr(void) const{
     return stream.str();
 }
 
+// -*-
+const Symbol& Function::name(void) const{ return this->m_name; }
+
 /*
 class Function final : public Closure{
 public:
 
-
-
-Self Function::call(const Vec<Self>& argv){}
-const Function::Symbol& name(void) const{}
 const Function::Vec<Symbol>& params(void) const{}
 const Function::Vec<Self>& body(void) const{}
 const Function::Env& env(void) const{}
@@ -2126,6 +2125,12 @@ public:
 
 // -*-
 Self Lambda::call(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
+
+// -*-
+Self Function::call(const Vec<Self>& argv){
     //! @todo
     return nullptr;
 }
