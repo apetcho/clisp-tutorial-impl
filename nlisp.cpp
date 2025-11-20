@@ -1559,7 +1559,7 @@ Str Builtin::repr(void) const{
 // -*-
 Self Builtin::call(const Vec<Self>& argv){
     auto narg = argv.size();
-    if(narg < this->min_argc() || narg > this->max_argc()){
+    if(narg < this->min_argc() && narg > this->max_argc()){
         std::stringstream stream;
         stream << this->repr() << ": incorrect number of arguments.";
         if(this->m_minArgc > 0){
@@ -1660,11 +1660,31 @@ Str  KeywordFn::repr(void) const{
     return this->m_name.str();
 }
 
+// -*-
+Self KeywordFn::call(NLisp& nlisp, const Vec<Self>& argv){
+    auto narg = argv.size();
+    if(narg < this->min_argc() && narg > this->max_argc()){
+        std::stringstream stream;
+        stream << this->repr() << ": incorrect number of arguments.";
+        if(this->m_minArgc > 0){
+            stream << "\nExpect at least " << this->m_minArgc;
+        }
+        if(this->m_maxArgc > 0){
+            stream << ((this->m_minArgc > 0) ? " and at most " : "Expect at most " );
+            stream << "at most " << this->m_maxArgc << " arguments but got ";
+            stream << narg;
+        }
+        throw SyntaxError(stream.str());
+    }
+
+    auto fn = this->m_kfun;
+    return fn(nlisp, argv);
+}
+
 /*
 class KeywordFn final : public Callable{
 public:
 
-Self KeywordFn::call(NLisp& nlisp, const Vec<Self>& argv){}
 Symbol KeywordFn::name(void) const{}
 const KFun& KeywordFn::kfun(void) const{}
 u32 KeywordFn::min_argc(void) const{}
