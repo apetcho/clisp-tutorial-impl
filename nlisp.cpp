@@ -1128,21 +1128,28 @@ bool operator>(const Number& lhs, const Number& rhs){
     return !(lhs <= rhs);
 }
 
+// -*-
+void Number::get(i64& num){
+    if(this->m_floating){
+        auto x = std::get<f64>(this->m_value);
+        num = static_cast<i64>(x);
+    }else{
+        num = std::get<i64>(this->m_value);
+    }
+}
+
 /*
 class Number:: final : public Object{
 public:
-
-
 private:
     using Value = std::variant<f64, i64>;
 
     bool m_floating;
     Value m_value;
 
-void Number::get(i64& num);
-void Number::get(f64& num);
-void Number::get(i64& num) const;
-void Number::get(f64& num) const;
+void Number::get(f64& num){}
+void Number::get(i64& num) const{}
+void Number::get(f64& num) const{}
 };
 
 */
