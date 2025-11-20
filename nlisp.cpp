@@ -868,10 +868,15 @@ Str RuntimeError::describe(void) noexcept{
 // -*-
 Symbol Nil::type(void) const{ return Symbol("nil"); }
 
+// -*-
+Number::Number() noexcept
+: m_floating{false}, m_value{i64(0)}
+{}
+
 /*
 class Number:: final : public Object{
 public:
-Number::Number() noexcept;
+
 Number::Number(i64 num) noexcept;
 Number::Number(f64 num) noexcept;
 Number::Number(const Number& other) noexcept;
