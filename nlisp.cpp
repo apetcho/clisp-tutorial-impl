@@ -1566,8 +1566,11 @@ Self Builtin::call(const Vec<Self>& argv){
     if(narg < this->min_argc() || narg > this->max_argc()){
         std::stringstream stream;
         stream << this->repr() << ": incorrect number of arguments.";
-        if(this->m_minArgc > 0 && this->m_maxArgc > 0){
-            stream << "\nExpect at least " << this->m_minArgc << " and ";
+        if(this->m_minArgc > 0){
+            stream << "\nExpect at least " << this->m_minArgc;
+        }
+        if(this->m_maxArgc > 0){
+            stream << ((this->m_minArgc > 0) ? " and at most " : "Expect at most " );
             stream << "at most " << this->m_maxArgc << " arguments but got ";
             stream << narg;
         }
@@ -1586,13 +1589,12 @@ const CFun& Builtin::cfun(void) const{ return this->m_cfun; }
 // -*-
 i32 Builtin::min_argc(void) const{ return this->m_minArgc; }
 
+// -*-
+i32 Builtin::max_argc(void) const{ return this->m_maxArgc; }
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
-
-
-i32 Builtin::max_argc(void) const;
 
 private:
     Symbol m_name;
