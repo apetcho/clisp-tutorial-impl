@@ -1687,10 +1687,12 @@ Symbol KeywordFn::name(void) const{ return this->m_name; }
 // -*-
 const KFun& KeywordFn::kfun(void) const{ return this->m_kfun; }
 
+// -*-
+i32 KeywordFn::min_argc(void) const{ return this->m_minArgc; }
+
 /*
 class KeywordFn final : public Callable{
 public:
-u32 KeywordFn::min_argc(void) const{}
 u32 KeywordFn::max_argc(void) const{}
 
 private:
