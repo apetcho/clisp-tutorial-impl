@@ -454,7 +454,7 @@ public:
 // -*-
 class Builtin final : public Callable{
 public:
-    explicit Builtin(const Str& name, CFun cfun) noexcept;
+    explicit Builtin(const Str& name, CFun cfun, i32 minArgc=-1, i32 maxArgc=-1) noexcept;
     Builtin(const Builtin& other) noexcept;
     Builtin(Builtin&& other) noexcept;
     Builtin& operator=(const Builtin& other) noexcept;
@@ -470,16 +470,20 @@ public:
     Self call(const Vec<Self>& argv) override;
     Symbol name(void) const;
     const CFun& cfun(void) const;
+    i32 min_argc(void) const;
+    i32 max_argc(void) const;
 
 private:
     Symbol m_name;
     CFun m_cfun;
+    i32 m_minArgc;
+    i32 m_maxArgc;
 };
 
 // -*-
 class KeywordFn final : public Callable{
 public:
-    explicit KeywordFn(const Str& name, KFun kfun) noexcept;
+    explicit KeywordFn(const Str& name, KFun kfun, u32 minArgc=0, u32 maxArgc=0) noexcept;
     KeywordFn(const KeywordFn& other) noexcept;
     KeywordFn(KeywordFn&& other) noexcept;
     KeywordFn& operator=(const KeywordFn& other) noexcept;
@@ -499,10 +503,14 @@ public:
     Self call(NLisp& nlisp, const Vec<Self>& argv) override;
     Symbol name(void) const;
     const KFun& kfun(void) const;
+    u32 min_argc(void) const;
+    u32 max_argc(void) const;
 
 private:
     Symbol m_name;
     KFun m_kfun;
+    u32 m_minArgc;
+    u32 m_maxArgc;
 };
 
 // -*-
@@ -532,6 +540,8 @@ public:
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
 
+    u32 argc(void) const;
+
 private:
     Vec<Symbol> m_params;
     Vec<Self> m_body;
@@ -560,6 +570,7 @@ public:
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
+    u32 argc(void) const;
 
 private:
     Symbol m_name;
@@ -590,6 +601,7 @@ public:
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
+    u32 argc(void) const;
 
 private:
     Symbol m_name;
@@ -1486,19 +1498,23 @@ List operator+(const List& lhs, const List& rhs){
 }
 
 // -*-
-Builtin::Builtin(const Str& name, CFun cfun) noexcept
+Builtin::Builtin(const Str& name, CFun cfun, i32 minArgc, i32 maxArgc) noexcept
 : m_name{Symbol(name)}, m_cfun{cfun}
+, m_minArgc{minArgc}, m_maxArgc{maxArgc}
 {}
 
 // -*-
 Builtin::Builtin(const Builtin& other) noexcept
 : m_name{other.m_name}, m_cfun{other.m_cfun}
+, m_minArgc{other.m_minArgc}, m_maxArgc{other.m_maxArgc}
 {}
 
 // -*-
 Builtin::Builtin(Builtin&& other) noexcept
 : m_name{std::move(other.m_name)}
 , m_cfun{std::move(other.m_cfun)}
+, m_minArgc{std::move(other.m_minArgc)}
+, m_maxArgc{std::move(other.m_maxArgc)}
 {}
 
 // -*-
@@ -1544,24 +1560,44 @@ Str Builtin::repr(void) const{
     return this->name().str();
 }
 
+// -*-
+Self Builtin::call(const Vec<Self>& argv){
+    auto narg = argv.size();
+    if(narg < this->min_argc() || narg > this->max_argc()){
+        std::stringstream stream;
+        stream << this->repr() << ": incorrect number of arguments.";
+        if(this->m_minArgc > 0 && this->m_maxArgc > 0){
+            stream << "\nExpect at least " << this->m_minArgc << " and ";
+            stream << "at most " << this->m_maxArgc << " arguments but got ";
+            stream << narg;
+        }
+        throw SyntaxError(stream.str());
+    }
+
+    return this->m_cfun(argv);
+}
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
 
-Self Builtin::call(const Vec<Self>& argv) override;
 Symbol Builtin::name(void) const;
 const CFun& Builtin::cfun(void) const;
+i32 Builtin::min_argc(void) const;
+i32 Builtin::max_argc(void) const;
 
 private:
     Symbol m_name;
     CFun m_cfun;
+    i32 m_minArgc;
+    i32 m_maxArgc;
 };
 
 // -*-
 class KeywordFn final : public Callable{
 public:
-    explicit KeywordFn(const Str& name, KFun kfun) noexcept;
+    explicit KeywordFn(const Str& name, KFun kfun, u32 minArgc, u32 maxArgc) noexcept;
     KeywordFn(const KeywordFn& other) noexcept;
     KeywordFn(KeywordFn&& other) noexcept;
     KeywordFn& operator=(const KeywordFn& other) noexcept;
@@ -1581,10 +1617,14 @@ public:
     Self call(NLisp& nlisp, const Vec<Self>& argv) override;
     Symbol name(void) const;
     const KFun& kfun(void) const;
+    u32 min_argc(void) const;
+    u32 max_argc(void) const;
 
 private:
     Symbol m_name;
     KFun m_kfun;
+    u32 m_minArgc;
+    u32 m_maxArgc;
 };
 
 // -*-
@@ -1613,6 +1653,7 @@ public:
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
+    u32 argc(void) const;
 
 private:
     Vec<Symbol> m_params;
@@ -1642,6 +1683,7 @@ public:
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
+    u32 argc(void) const;
 
 private:
     Symbol m_name;
@@ -1672,6 +1714,7 @@ public:
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
+    u32 argc(void) const;
 
 private:
     Symbol m_name;
