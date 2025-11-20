@@ -997,11 +997,23 @@ Number::operator f64(){
     return num;
 }
 
+// -*-
+Number& Number::operator-(){
+    if(this->is_float()){
+        f64 num{};
+        this->get(num);
+        this->m_value = -1.0 * num;
+    }else{
+        i64 num{};
+        this->get(num);
+        this->m_value = -1 * num;
+    }
+    return *this;
+}
+
 /*
 class Number:: final : public Object{
 public:
-
-Number& Number::operator-();
 Number operator+(const Number& lhs, const Number& rhs);
 Number operator-(const Number& lhs, const Number& rhs);
 Number operator*(const Number& lhs, const Number& rhs);
