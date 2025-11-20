@@ -1852,11 +1852,13 @@ bool Function::is_callable(void) const{ return true; }
 // -*-
 bool Function::is_closure(void) const{ return true; }
 
+// -*-
+bool Function::is_function(void) const{ return true; }
+
 /*
 class Function final : public Closure{
 public:
 
-bool Function::is_function(void) const{}
 Str Function::str(void) const{}
 Str Function::repr(void) const{}
 
