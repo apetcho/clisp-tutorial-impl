@@ -1905,11 +1905,18 @@ Macro::Macro(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, 
 , m_env{env}
 {}
 
+// -*-
+Macro::Macro(const Macro& other) noexcept
+: m_name{other.m_name}
+, m_params{other.m_params}
+, m_body{other.m_body}
+, m_env{other.m_env}
+{}
+
 /*
 class Macro:: final: public Callable{
 public:
 
-Macro::Macro(const Macro& other) noexcept{}
 Macro::Macro(Macro&& other) noexcept{}
 Macro& Macro::operator=(const Macro& other) noexcept{};
 Macro& Macro::operator=(Macro&& other) noexcept{}
