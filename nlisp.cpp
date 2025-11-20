@@ -897,10 +897,18 @@ Number::Number(Number&& other) noexcept
 // -*-
 Number::~Number(){}
 
+// -*-
+Number& Number::operator=(const Number& other) noexcept{
+    if(this != &other){
+        this->m_floating = other.m_floating;
+        this->m_value = other.m_value;
+    }
+    return *this;
+}
+
 /*
 class Number:: final : public Object{
 public:
-Number& Number::operator=(const Number& other) noexcept;
 Number& Number::operator=(Number&& other) noexcept;
 
 Symbol tNumber::ype(void) const override;
