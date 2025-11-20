@@ -1301,12 +1301,13 @@ Symbol& Symbol::operator=(Symbol&& other) noexcept{
     return *this;
 }
 
+// -*-
+Symbol::~Symbol(){}
+
 /*
 // -*-
 class Symbol final : public Object{
 public:
-Symbol::~Symbol(){}
-
 Symbol Symbol::type(void) const{}
 bool Symbol::is_symbol(void) const{}
 Str Symbol::str(void) const{}
