@@ -1992,12 +1992,14 @@ Str Macro::repr(void) const{
     return stream.str();
 }
 
+// -*-
+const Symbol& Macro::name(void) const{ return this->m_name; }
+
 /*
 class Macro:: final: public Callable{
 public:
-Vec<Self> Macro::expand(const Vec<Self>& argv){}
-Self Macro::call(const Vec<Self>& argv){}
-const Macro::Symbol& name(void) const{}
+
+
 const Macro::Vec<Symbol>& params(void) const{}
 const Macro::Vec<Self>& body(void) const{}
 const Macro::Env& env(void) const{}
@@ -2209,6 +2211,18 @@ Self Lambda::call(const Vec<Self>& argv){
 
 // -*-
 Self Function::call(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
+
+// -*-
+Vec<Self> Macro::expand(const Vec<Self>& argv){
+    //! @todo
+    return (Vec<Self>){};
+}
+
+// -*-
+Self Macro::call(const Vec<Self>& argv){
     //! @todo
     return nullptr;
 }
