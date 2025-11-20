@@ -934,13 +934,24 @@ Str Number::str(void) const{
     return stream.str();
 }
 
+// -*-
+Str Number::repr(void) const{
+    std::stringstream stream;
+    if(this->is_float()){
+        f64 num{};
+        this->get(num);
+        stream << num;
+    }else{
+        i64 num{};
+        this->get(num);
+        stream << num;
+    }
+    return stream.str();
+}
+
 /*
 class Number:: final : public Object{
 public:
-
-
-Str Number::repr(void) const{}
-
 Number::operator i64() const;
 Number::operator i64();
 Number::operator f64() const;
