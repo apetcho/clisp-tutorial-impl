@@ -1743,13 +1743,14 @@ Lambda::~Lambda(){}
 // -*-
 bool Lambda::is_callable(void) const{ return true; }
 
+// -*-
+bool Lambda::is_closure(void) const{ return true; }
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
 
-
-bool Lambda::is_closure(void) const{}
 bool Lambda::is_lambda(void) const{}
 Str Lambda::str(void) const{}
 Str Lambda::repr(void) const{}
