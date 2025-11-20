@@ -1323,12 +1323,16 @@ bool operator==(const Symbol& lhs, const Symbol& rhs){
     return (lhs.m_val == rhs.m_val);
 }
 
+// -*-
+bool operator!=(const Symbol& lhs, const Symbol& rhs){
+    return !(lhs == rhs);
+}
+
 /*
 // -*-
 class Symbol final : public Object{
 public:
 
-bool operator!=(const Symbol& lhs, const Symbol& rhs){}
 
 private:
     Str m_val;
