@@ -468,6 +468,8 @@ public:
     Str repr(void) const override;
 
     Self call(const Vec<Self>& argv) override;
+    Symbol name(void) const;
+    const CFun& cfun(void) const;
 
 private:
     Symbol m_name;
@@ -495,6 +497,8 @@ public:
     Str repr(void) const override;
 
     Self call(NLisp& nlisp, const Vec<Self>& argv) override;
+    Symbol name(void) const;
+    const KFun& kfun(void) const;
 
 private:
     Symbol m_name;
@@ -524,6 +528,9 @@ public:
     Str repr(void) const override;
 
     Self call(const Vec<Self>& argv) override;
+    const Vec<Symbol>& params(void) const;
+    const Vec<Self>& body(void) const;
+    const Env& env(void) const;
 
 private:
     Vec<Symbol> m_params;
@@ -549,8 +556,13 @@ public:
     Str repr(void) const override;
 
     Self call(const Vec<Self>& argv) override;
+    const Symbol& name(void) const;
+    const Vec<Symbol>& params(void) const;
+    const Vec<Self>& body(void) const;
+    const Env& env(void) const;
 
 private:
+    Symbol m_name;
     Vec<Symbol> m_params;
     Vec<Self> m_body;
     Env m_env;
@@ -574,8 +586,13 @@ public:
 
     Vec<Self> expand(const Vec<Self>& argv);
     Self call(const Vec<Self>& argv) override;
+    const Symbol& name(void) const;
+    const Vec<Symbol>& params(void) const;
+    const Vec<Self>& body(void) const;
+    const Env& env(void) const;
 
 private:
+    Symbol m_name;
     Vec<Symbol> m_params;
     Vec<Self> m_body;
     Env m_env;
@@ -1384,7 +1401,11 @@ Str List::str(void) const{
     std::stringstream stream;
     stream << "(";
     for(auto i = 0; i < this->len(); i++){
-        stream << vec[i]->str();
+        if(vec[i]->is_string()){
+            stream << vec[i]->repr();
+        }else{
+            stream << vec[i]->str();
+        }
         if(i < this->len()-1){ stream << " "; }
     }
     stream << ")";
@@ -1399,7 +1420,21 @@ Str List::repr(void) const{
     std::stringstream stream;
     stream << "(";
     for(auto i = 0; i < this->len(); i++){
-        stream << vec[i]->repr();
+        if(vec[i]->is_macro()){
+            auto macro = dynamic_cast<Macro*>(vec[i].get());
+            stream << macro->name().str();
+        }else if(vec[i]->is_builtin()){
+            auto builtin = dynamic_cast<Builtin*>(vec[i].get());
+            stream << builtin->name().str();
+        }else if(vec[i]->is_function()){
+            auto func = dynamic_cast<Function*>(vec[i].get());
+            stream << func->name().str();
+        }else if(vec[i]->is_keyword()){
+            auto kfun = dynamic_cast<KeywordFn*>(vec[i].get());
+            stream << kfun->name().str();
+        }else{
+            stream << vec[i]->repr();
+        }
         if(i < this->len()-1){ stream << " "; }
     }
     stream << ")";
