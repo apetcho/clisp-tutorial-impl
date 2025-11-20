@@ -1633,10 +1633,12 @@ KeywordFn& KeywordFn::operator=(KeywordFn&& other) noexcept{
     return *this;
 }
 
+// -*-
+KeywordFn::~KeywordFn(){}
+
 /*
 class KeywordFn final : public Callable{
 public:
-KeywordFn::~KeywordFn(){}
 
 Symbol KeywordFn::type(void) const{}
 bool KeywordFn::is_callable(void) const{}
