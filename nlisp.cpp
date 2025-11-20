@@ -4,6 +4,7 @@
 #include<stdexcept>
 #include<cstdint>
 #include<iostream>
+#include<iomanip>
 #include<sstream>
 #include<fstream>
 #include<variant>
@@ -363,11 +364,17 @@ public:
     ~String();
 
     Symbol type(void) const override;
-    bool is_string(void) const override;
-    Str str(void) const override;
-    Str repr(void) const override;
+    bool is_string(void) const override{ return true; }
+    Str str(void) const override{ return this->m_val; }
+    Str repr(void) const override{
+        std::stringstream stream;
+        stream << std::quoted(this->m_val);
+        return stream.str();
+    }
 
     usize len(void) const;
+    operator Str();
+    operator Str() const;
 
     friend String operator+(const String& lhs, const String& rhs);
     friend bool operator==(const String& lhs, const String& rhs);
@@ -379,7 +386,6 @@ public:
 
 private:
     Str m_val;
-
 };
 
 // -*-
@@ -1167,6 +1173,42 @@ void Number::get(f64& num) const{
         num = static_cast<f64>(x);
     }
 }
+
+// -*-
+String::String() noexcept
+: m_val{}
+{}
+
+
+/*
+// -*-
+class String final : public Object{
+public:
+
+String::String(const Str& str) noexcept{}
+String::String(const String& other) noexcept{}
+String::String(String&& other) noexcept{}
+String& String::operator=(const String& other) noexcept{}
+String& String::operator=(String&& other) noexcept{}
+String::~String(){}
+
+Symbol String::type(void) const{}
+usize String::len(void) const{}
+String::operator Str(){}
+String::operator Str() const{}
+
+String operator+(const String& lhs, const String& rhs){}
+bool operator==(const String& lhs, const String& rhs){}
+bool operator!=(const String& lhs, const String& rhs){}
+bool operator<=(const String& lhs, const String& rhs){}
+bool operator>=(const String& lhs, const String& rhs){}
+bool operator<(const String& lhs, const String& rhs){}
+bool operator>(const String& lhs, const String& rhs){}
+
+private:
+    Str m_val;
+};
+*/
 
 // -*-
 Self share(void);
