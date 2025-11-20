@@ -1596,10 +1596,17 @@ KeywordFn::KeywordFn(const Str& name, KFun kfun, i32 minArgc, i32 maxArgc) noexc
 , m_maxArgc{maxArgc}
 {}
 
+// -*-
+KeywordFn::KeywordFn(const KeywordFn& other) noexcept
+: m_name{other.m_name}
+, m_kfun{other.m_kfun}
+, m_minArgc{other.m_minArgc}
+, m_maxArgc{other.m_maxArgc}
+{}
+
 /*
 class KeywordFn final : public Callable{
 public:
-KeywordFn::KeywordFn(const KeywordFn& other) noexcept{}
 KeywordFn::KeywordFn(KeywordFn&& other) noexcept{}
 KeywordFn& KeywordFn::operator=(const KeywordFn& other) noexcept{}
 KeywordFn& KeywordFn::operator=(KeywordFn&& other) noexcept{}
