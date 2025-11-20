@@ -1451,11 +1451,19 @@ List& List::reverse(void){
     return *this;
 }
 
+// -*-
+List List::reverse(void) const{
+    Vec<Self> vec{};
+    for(auto iter=this->m_val.crbegin(); iter != this->m_val.rend(); iter++ ){
+        vec.push_back(*iter);
+    }
+    return List(vec);
+}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
-List List::reverse(void) const{}
 usize List::len(void) const{}
 Vec<Self> List::as_vec(void) const{}
 Vec<Self> List::as_vec(void){}
