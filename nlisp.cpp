@@ -1328,15 +1328,41 @@ bool operator!=(const Symbol& lhs, const Symbol& rhs){
     return !(lhs == rhs);
 }
 
+// -*-
+List::List() noexcept
+: m_val{}
+{}
+
 /*
 // -*-
-class Symbol final : public Object{
+class List:: final : public Object{
 public:
 
+List::List(const Vec<Self>& vec) noexcept{}
+List::List(const List& xs) noexcept{}
+List::List(List&& xs) noexcept{}
+List& List::operator=(const List& xs) noexcept{}
+List& List::operator=(List&& xs) noexcept{}
+List::~List(){}
+
+Symbol List::type(void) const{}
+bool List::is_nil(void) const{}
+bool List::is_list(void) const{}
+Str List::str(void) const{}
+Str List::repr(void) const{}
+
+List& List::reverse(void){}
+List List::reverse(void) const{}
+usize List::len(void) const{}
+Vec<Self> List::as_vec(void) const{}
+Vec<Self> List::as_vec(void){}
+
+List operator+(const List& lhs, const List& rhs){}
 
 private:
-    Str m_val;
+    Vec<Self> m_val;
 };
+
 */
 
 // -*-
