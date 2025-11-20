@@ -1539,11 +1539,15 @@ Str Builtin::str(void) const{
     return stream.str();
 }
 
+// -*-
+Str Builtin::repr(void) const{
+    return this->name().str();
+}
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
-Str Builtin::repr(void) const override;
 
 Self Builtin::call(const Vec<Self>& argv) override;
 Symbol Builtin::name(void) const;
