@@ -1746,14 +1746,22 @@ bool Lambda::is_callable(void) const{ return true; }
 // -*-
 bool Lambda::is_closure(void) const{ return true; }
 
+// -*-
 bool Lambda::is_lambda(void) const{ return true; }
+
+// -*-
+Str Lambda::str(void) const{
+    std::stringstream stream;
+    stream << "<lambda at " << std::hex << this << ">";
+    return stream.str();
+}
 
 /*
 // -*-
 class Lambda final : public Closure{
 public:
 
-Str Lambda::str(void) const{}
+
 Str Lambda::repr(void) const{}
 
 Self Lambda::call(const Vec<Self>& argv){}
