@@ -1260,11 +1260,15 @@ bool operator<=(const String& lhs, const String& rhs){
     return (lhs < rhs) || (lhs == rhs);
 }
 
+// -*-
+bool operator>=(const String& lhs, const String& rhs){
+    return !(lhs < rhs);
+}
+
 /*
 // -*-
 class String final : public Object{
 public:
-bool operator>=(const String& lhs, const String& rhs){}
 bool operator>(const String& lhs, const String& rhs){}
 
 private:
