@@ -1784,12 +1784,17 @@ const Vec<Self>& Lambda::body(void) const{
     return this->m_body;
 }
 
+// -*-
+const Env& Lambda::env(void) const{
+    return this->m_env;
+}
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
 
-const Env& Lambda::env(void) const{}
+
 u32 Lambda::argc(void) const{}
 
 private:
