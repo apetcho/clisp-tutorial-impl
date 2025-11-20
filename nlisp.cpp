@@ -1210,11 +1210,14 @@ String& String::operator=(String&& other) noexcept{
     return *this;
 }
 
+// -*-
+String::~String(){}
+
 /*
 // -*-
 class String final : public Object{
 public:
-String::~String(){}
+
 
 Symbol String::type(void) const{}
 usize String::len(void) const{}
