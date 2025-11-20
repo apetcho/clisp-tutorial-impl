@@ -1946,11 +1946,13 @@ Macro& Macro::operator=(Macro&& other) noexcept{
 // -*-
 Macro::~Macro(){}
 
+// -*-
+Symbol Macro::type(void) const{ return Symbol("macro"); }
+
 /*
 class Macro:: final: public Callable{
 public:
 
-Symbol Macro::type(void) const{}
 bool Macro::is_callable(void) const{}
 bool Macro::is_macro(void) const{}
 Str Macro::str(void) const{}
