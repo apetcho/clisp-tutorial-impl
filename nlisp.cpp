@@ -985,12 +985,21 @@ Number::operator f64() const{
     return num;
 }
 
+// -*-
+Number::operator f64(){
+    if(this->is_integer()){
+        i64 num{};
+        this->get(num);
+        return static_cast<f64>(num);
+    }
+    f64 num{};
+    this->get(num);
+    return num;
+}
+
 /*
 class Number:: final : public Object{
 public:
-
-
-Number::operator f64();
 
 Number& Number::operator-();
 Number operator+(const Number& lhs, const Number& rhs);
