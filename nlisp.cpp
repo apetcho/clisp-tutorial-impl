@@ -1495,11 +1495,16 @@ Builtin::Builtin(const Builtin& other) noexcept
 : m_name{other.m_name}, m_cfun{other.m_cfun}
 {}
 
+// -*-
+Builtin::Builtin(Builtin&& other) noexcept
+: m_name{std::move(other.m_name)}
+, m_cfun{std::move(other.m_cfun)}
+{}
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
-Builtin::Builtin(Builtin&& other) noexcept;
 Builtin& Builtin::operator=(const Builtin& other) noexcept;
 Builtin& Builtin::operator=(Builtin&& other) noexcept;
 Builtin::~Builtin();
