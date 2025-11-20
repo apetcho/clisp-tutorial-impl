@@ -1998,14 +1998,15 @@ const Symbol& Macro::name(void) const{ return this->m_name; }
 // -*-
 const Vec<Symbol>& Macro::params(void) const{ return this->m_params; }
 
+// -*-
+const Vec<Self>& Macro::body(void) const{ return this->m_body; }
+
 /*
 class Macro:: final: public Callable{
 public:
 
 
-
-const Macro::Vec<Self>& body(void) const{}
-const Macro::Env& env(void) const{}
+const Env& Macro::env(void) const{}
 i32 Macro::argc(void) const{}
 
 private:
