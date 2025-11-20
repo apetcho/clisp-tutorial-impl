@@ -1528,11 +1528,13 @@ Symbol Builtin::type(void) const{ return Symbol("builtin"); }
 // -*-
 bool Builtin::is_callable(void) const{ return true; }
 
+// -*-
+bool Builtin::is_builtin(void) const{ return true; }
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
-bool Builtin::is_builtin(void) const override;
 Str Builtin::str(void) const override;
 Str Builtin::repr(void) const override;
 
