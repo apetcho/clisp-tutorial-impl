@@ -1233,11 +1233,17 @@ String::operator Str(){
 String::operator Str() const{
     return this->m_val;
 }
+
+// -*-
+String operator+(const String& lhs, const String& rhs){
+    auto str = lhs.m_val + rhs.m_val;
+    return String(str);
+}
+
 /*
 // -*-
 class String final : public Object{
 public:
-String operator+(const String& lhs, const String& rhs){}
 bool operator==(const String& lhs, const String& rhs){}
 bool operator!=(const String& lhs, const String& rhs){}
 bool operator<=(const String& lhs, const String& rhs){}
