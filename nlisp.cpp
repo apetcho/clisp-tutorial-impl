@@ -1364,13 +1364,15 @@ List& List::operator=(List&& xs) noexcept{
     return *this;
 }
 
+// -*-
+Symbol List::type(void) const{ return Symbol("list"); }
+
 /*
 // -*-
 class List:: final : public Object{
 public:
 List::~List(){}
 
-Symbol List::type(void) const{}
 bool List::is_nil(void) const{}
 bool List::is_list(void) const{}
 Str List::str(void) const{}
