@@ -1213,13 +1213,17 @@ String& String::operator=(String&& other) noexcept{
 // -*-
 String::~String(){}
 
+
+// -*-
+Symbol String::type(void) const{
+    return Symbol("string");
+}
+
+
 /*
 // -*-
 class String final : public Object{
 public:
-
-
-Symbol String::type(void) const{}
 usize String::len(void) const{}
 String::operator Str(){}
 String::operator Str() const{}
