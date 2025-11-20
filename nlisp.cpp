@@ -1460,11 +1460,15 @@ List List::reverse(void) const{
     return List(vec);
 }
 
+// -*-
+usize List::len(void) const{
+    return this->m_val.size();
+}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
-usize List::len(void) const{}
 Vec<Self> List::as_vec(void) const{}
 Vec<Self> List::as_vec(void){}
 
