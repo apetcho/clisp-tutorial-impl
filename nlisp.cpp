@@ -878,12 +878,15 @@ Number::Number(i64 num) noexcept
 : m_floating{false}, m_value{num}
 {}
 
+// -*-
+Number::Number(f64 num) noexcept
+: m_floating{true}, m_value{num}
+{}
+
 /*
 class Number:: final : public Object{
 public:
 
-
-Number::Number(f64 num) noexcept;
 Number::Number(const Number& other) noexcept;
 Number::Number(Number&& other) noexcept;
 Number::~Number();
