@@ -1808,10 +1808,17 @@ Function::Function(const Function& other) noexcept
 , m_env{other.m_env}
 {}
 
+// -*-
+Function::Function(Function&& other) noexcept
+: m_name{std::move(other.m_name)}
+, m_params{std::move(other.m_params)}
+, m_body{std::move(other.m_body)}
+, m_env{std::move(other.m_env)}
+{}
+
 /*
 class Function final : public Closure{
 public:
-Function::Function(Function&& other) noexcept{}
 Function& Function::operator=(const Function& other) noexcept{}
 Function& Function::operator=(Function&& other) noexcept{}
 Function::~Function(){}
