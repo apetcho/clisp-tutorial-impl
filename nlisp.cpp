@@ -1219,12 +1219,15 @@ Symbol String::type(void) const{
     return Symbol("string");
 }
 
+// -*-
+usize String::len(void) const{
+    return this->m_val.length();
+}
 
 /*
 // -*-
 class String final : public Object{
 public:
-usize String::len(void) const{}
 String::operator Str(){}
 String::operator Str() const{}
 
