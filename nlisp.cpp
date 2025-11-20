@@ -1312,11 +1312,13 @@ Symbol Symbol::type(void) const{
 // -*-
 bool Symbol::is_symbol(void) const{ return true; }
 
+// -*-
+Str Symbol::str(void) const{ return this->m_val; }
+
 /*
 // -*-
 class Symbol final : public Object{
 public:
-Str Symbol::str(void) const{}
 Str Symbol::repr(void) const{}
 
 bool operator==(const Symbol& lhs, const Symbol& rhs){}
