@@ -1138,6 +1138,16 @@ void Number::get(i64& num){
     }
 }
 
+// -*-
+void Number::get(f64& num){
+    if(this->m_floating){
+        num = std::get<f64>(this->m_value);
+    }else{
+        auto x = std::get<i64>(this->m_value);
+        num = static_cast<f64>(x);
+    }
+}
+
 /*
 class Number:: final : public Object{
 public:
@@ -1147,7 +1157,6 @@ private:
     bool m_floating;
     Value m_value;
 
-void Number::get(f64& num){}
 void Number::get(i64& num) const{}
 void Number::get(f64& num) const{}
 };
