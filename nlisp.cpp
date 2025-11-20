@@ -919,15 +919,27 @@ Symbol Number::type(void) const{
     return this->m_floating ? Symbol("float") : Symbol("integer");
 }
 
+// -*-
+Str Number::str(void) const{
+    std::stringstream stream;
+    if(this->is_float()){
+        f64 num{};
+        this->get(num);
+        stream << num;
+    }else{
+        i64 num{};
+        this->get(num);
+        stream << num;
+    }
+    return stream.str();
+}
+
 /*
 class Number:: final : public Object{
 public:
 
-bool Number::is_number(void) const override{ return true; }
-bool Number::is_integer(void) const override{ return this->m_floating ? false : true; }
-bool Number::is_float(void) const override{ return this->m_floating; }
-Str Number::str(void) const override;
-Str Number::repr(void) const override;
+
+Str Number::repr(void) const{}
 
 Number::operator i64() const;
 Number::operator i64();
