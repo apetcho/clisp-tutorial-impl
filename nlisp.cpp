@@ -1894,20 +1894,10 @@ const Vec<Self>& Function::body(void) const{ return this->m_body; }
 // -*-
 const Env& Function::env(void) const{ return this->m_env; }
 
-/*
-class Function final : public Closure{
-public:
-
-i32 Function::argc(void) const{}
-
-private:
-    Symbol m_name;
-    Vec<Symbol> m_params;
-    Vec<Self> m_body;
-    Env m_env;
-};
-
 // -*-
+i32 Function::argc(void) const{ return this->m_params.size(); }
+
+/*
 class Macro final: public Callable{
 public:
     explicit Macro(const char* name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
