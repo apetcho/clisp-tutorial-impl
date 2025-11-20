@@ -1693,29 +1693,35 @@ i32 KeywordFn::min_argc(void) const{ return this->m_minArgc; }
 // -*-
 i32 KeywordFn::max_argc(void) const{ return this->m_maxArgc; }
 
+// -*-
+Lambda::Lambda(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept
+: m_params{params}
+, m_body{body}
+, m_env{env}
+{}
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
-    explicit Lambda(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
-    Lambda(const Lambda& other) noexcept;
-    Lambda(Lambda&& other) noexcept;
-    Lambda& operator=(const Lambda& other) noexcept;
-    Lambda& operator=(Lambda&& other) noexcept;
-    ~Lambda();
+Lambda::Lambda(const Lambda& other) noexcept{}
+Lambda::Lambda(Lambda&& other) noexcept{}
+Lambda& Lambda::operator=(const Lambda& other) noexcept{}
+Lambda& Lambda::operator=(Lambda&& other) noexcept{}
+Lambda::~Lambda(){}
 
-    Symbol type(void) const override;
-    bool is_callable(void) const override;
-    bool is_closure(void) const override;
-    bool is_lambda(void) const override;
-    Str str(void) const override;
-    Str repr(void) const override;
+Symbol Lambda::type(void) const{}
+bool Lambda::is_callable(void) const{}
+bool Lambda::is_closure(void) const{}
+bool Lambda::is_lambda(void) const{}
+Str Lambda::str(void) const{}
+Str Lambda::repr(void) const{}
 
-    Self call(const Vec<Self>& argv) override;
-    const Vec<Symbol>& params(void) const;
-    const Vec<Self>& body(void) const;
-    const Env& env(void) const;
-    u32 argc(void) const;
+Self Lambda::call(const Vec<Self>& argv){}
+const Lambda::Vec<Symbol>& params(void) const{}
+const Lambda::Vec<Self>& body(void) const{}
+const Env& Lambda::env(void) const{}
+u32 Lambda::argc(void) const{}
 
 private:
     Vec<Symbol> m_params;
