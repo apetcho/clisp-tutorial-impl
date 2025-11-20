@@ -1955,12 +1955,20 @@ bool Macro::is_callable(void) const{ return true; }
 // -*-
 bool Macro::is_macro(void) const{ return true; }
 
+// -*-
+Str Macro::str(void) const{
+    std::stringstream stream;
+    stream << "<macro::" << this->m_name.str() << " at ";
+    stream << std::hex << this << ">";
+    return stream.str();
+}
+
 /*
 class Macro:: final: public Callable{
 public:
 
 
-Str Macro::str(void) const{}
+
 Str Macro::repr(void) const{}
 
 Vec<Self> Macro::expand(const Vec<Self>& argv){}
