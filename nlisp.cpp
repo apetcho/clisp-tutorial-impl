@@ -1318,12 +1318,16 @@ Str Symbol::str(void) const{ return this->m_val; }
 // -*-
 Str Symbol::repr(void) const{ return this->m_val; }
 
+// -*-
+bool operator==(const Symbol& lhs, const Symbol& rhs){
+    return (lhs.m_val == rhs.m_val);
+}
+
 /*
 // -*-
 class Symbol final : public Object{
 public:
 
-bool operator==(const Symbol& lhs, const Symbol& rhs){}
 bool operator!=(const Symbol& lhs, const Symbol& rhs){}
 
 private:
