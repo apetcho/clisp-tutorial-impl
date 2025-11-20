@@ -1373,13 +1373,14 @@ List::~List(){}
 // -*-
 bool List::is_nil(void) const{ return this->len()==0; }
 
+// -*-
+bool List::is_list(void) const{ return true; }
+
 /*
 // -*-
 class List:: final : public Object{
 public:
 
-
-bool List::is_list(void) const{}
 Str List::str(void) const{}
 Str List::repr(void) const{}
 
