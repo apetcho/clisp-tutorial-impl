@@ -1475,12 +1475,22 @@ Vec<Self> List::as_vec(void){
     return this->m_val;
 }
 
+// -*-
+List operator+(const List& lhs, const List& rhs){
+    auto vec = lhs.as_vec();
+    for(const auto item: rhs.as_vec()){
+        vec.push_back(item);
+    }
+
+    return List(vec);
+}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
 
-List operator+(const List& lhs, const List& rhs){}
+
 
 private:
     Vec<Self> m_val;
