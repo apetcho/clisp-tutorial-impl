@@ -1855,11 +1855,19 @@ bool Function::is_closure(void) const{ return true; }
 // -*-
 bool Function::is_function(void) const{ return true; }
 
+// -*-
+Str Function::str(void) const{
+    std::stringstream stream;
+    stream << "<function::" << this->m_name.str() << " at ";
+    stream << std::hex << this << ">";
+    return stream.str();
+}
+
 /*
 class Function final : public Closure{
 public:
 
-Str Function::str(void) const{}
+
 Str Function::repr(void) const{}
 
 Self Function::call(const Vec<Self>& argv){}
