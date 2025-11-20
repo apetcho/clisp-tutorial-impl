@@ -1774,14 +1774,17 @@ Str Lambda::repr(void) const{
     return stream.str();
 }
 
+// -*-
+const Vec<Symbol>& Lambda::params(void) const{
+    return this->m_params;
+}
 
 /*
 // -*-
 class Lambda final : public Closure{
 public:
-Self Lambda::call(const Vec<Self>& argv){}
-const Lambda::Vec<Symbol>& params(void) const{}
-const Lambda::Vec<Self>& body(void) const{}
+
+const Vec<Self>& Lambda::body(void) const{}
 const Env& Lambda::env(void) const{}
 u32 Lambda::argc(void) const{}
 
@@ -2043,6 +2046,12 @@ public:
     static Self kfun_unquote(NLisp nlisp, const Vec<Self>& argv);
     static Self kfun_unquote_splicing(NLisp nlisp, const Vec<Self>& argv);
 };
+
+// -*-
+Self Lambda::call(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
 
 // -*----------------------------------------------------------------*-
 }//-*- end::namespace::eka                                          -*-
