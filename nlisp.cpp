@@ -914,10 +914,15 @@ Number& Number::operator=(Number&& other) noexcept{
     return *this;
 }
 
+// -*-
+Symbol Number::type(void) const{
+    return this->m_floating ? Symbol("float") : Symbol("integer");
+}
+
 /*
 class Number:: final : public Object{
 public:
-Symbol Number::ype(void) const override;
+
 bool Number::is_number(void) const override{ return true; }
 bool Number::is_integer(void) const override{ return this->m_floating ? false : true; }
 bool Number::is_float(void) const override{ return this->m_floating; }
