@@ -1333,12 +1333,15 @@ List::List() noexcept
 : m_val{}
 {}
 
+// -*-
+List::List(const Vec<Self>& vec) noexcept
+: m_val{vec}
+{}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
-
-List::List(const Vec<Self>& vec) noexcept{}
 List::List(const List& xs) noexcept{}
 List::List(List&& xs) noexcept{}
 List& List::operator=(const List& xs) noexcept{}
