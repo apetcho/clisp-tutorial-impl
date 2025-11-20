@@ -1724,11 +1724,20 @@ Lambda& Lambda::operator=(const Lambda& other) noexcept{
     return *this;
 }
 
+// -*-
+Lambda& Lambda::operator=(Lambda&& other) noexcept{
+    if(this != &other){
+        this->m_params = std::move(other.m_params);
+        this->m_body = std::move(other.m_body);
+        this->m_env = std::move(other.m_env);
+    }
+    return *this;
+}
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
-Lambda& Lambda::operator=(Lambda&& other) noexcept{}
 Lambda::~Lambda(){}
 
 Symbol Lambda::type(void) const{}
