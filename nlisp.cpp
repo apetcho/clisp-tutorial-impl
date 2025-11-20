@@ -1838,12 +1838,12 @@ Function& Function::operator=(Function&& other) noexcept{
     return *this;
 }
 
+// -*-
+Function::~Function(){}
+
 /*
 class Function final : public Closure{
 public:
-
-Function::~Function(){}
-
 Symbol Function::type(void) const{}
 bool Function::is_callable(void) const{}
 bool Function::is_closure(void) const{}
