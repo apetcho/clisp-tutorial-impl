@@ -1583,12 +1583,15 @@ Symbol Builtin::name(void) const{ return this->m_name; }
 // -*-
 const CFun& Builtin::cfun(void) const{ return this->m_cfun; }
 
+// -*-
+i32 Builtin::min_argc(void) const{ return this->m_minArgc; }
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
 
-i32 Builtin::min_argc(void) const;
+
 i32 Builtin::max_argc(void) const;
 
 private:
