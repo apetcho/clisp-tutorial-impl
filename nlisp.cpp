@@ -1096,14 +1096,18 @@ bool operator==(const Number& lhs, const Number& rhs){
     return (x == y);
 }
 
+// -*-
+bool operator!=(const Number& lhs, const Number& rhs){
+    return !(lhs == rhs);
+}
+
 /*
 class Number:: final : public Object{
 public:
-bool operator!=(const Number& lhs, const Number& rhs);
-bool operator<=(const Number& lhs, const Number& rhs);
-bool operator<=(const Number& lhs, const Number& rhs);
-bool operator<(const Number& lhs, const Number& rhs);
-bool operator>(const Number& lhs, const Number& rhs);
+bool operator<=(const Number& lhs, const Number& rhs){}
+bool operator<=(const Number& lhs, const Number& rhs){}
+bool operator<(const Number& lhs, const Number& rhs){}
+bool operator>(const Number& lhs, const Number& rhs){}
 
 private:
     using Value = std::variant<f64, i64>;
