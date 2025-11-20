@@ -949,10 +949,22 @@ Str Number::repr(void) const{
     return stream.str();
 }
 
+// -*-
+Number::operator i64() const{
+    if(this->is_float()){
+        f64 num{};
+        this->get(num);
+        return static_cast<i64>(num);
+    }
+    i64 num{};
+    this->get(num);
+    return num;
+}
+
 /*
 class Number:: final : public Object{
 public:
-Number::operator i64() const;
+
 Number::operator i64();
 Number::operator f64() const;
 Number::operator f64();
