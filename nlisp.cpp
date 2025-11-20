@@ -973,11 +973,23 @@ Number::operator i64(){
     return num;
 }
 
+// -*-
+Number::operator f64() const{
+    if(this->is_integer()){
+        i64 num{};
+        this->get(num);
+        return static_cast<f64>(num);
+    }
+    f64 num{};
+    this->get(num);
+    return num;
+}
+
 /*
 class Number:: final : public Object{
 public:
 
-Number::operator f64() const;
+
 Number::operator f64();
 
 Number& Number::operator-();
