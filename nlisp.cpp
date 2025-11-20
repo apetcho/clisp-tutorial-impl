@@ -1655,10 +1655,14 @@ Str KeywordFn::str(void) const{
     return stream.str();
 }
 
+// -*-
+Str  KeywordFn::repr(void) const{
+    return this->m_name.str();
+}
+
 /*
 class KeywordFn final : public Callable{
 public:
-Str repr(void) const{}
 
 Self KeywordFn::call(NLisp& nlisp, const Vec<Self>& argv){}
 Symbol KeywordFn::name(void) const{}
