@@ -894,10 +894,12 @@ Number::Number(Number&& other) noexcept
 , m_value{std::move(other.m_value)}
 {}
 
+// -*-
+Number::~Number(){}
+
 /*
 class Number:: final : public Object{
 public:
-Number::~Number();
 Number& Number::operator=(const Number& other) noexcept;
 Number& Number::operator=(Number&& other) noexcept;
 
