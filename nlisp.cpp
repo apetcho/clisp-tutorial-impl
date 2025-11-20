@@ -1485,17 +1485,157 @@ List operator+(const List& lhs, const List& rhs){
     return List(vec);
 }
 
+// -*-
+Builtin::Builtin(const Str& name, CFun cfun) noexcept
+: m_name{Symbol(name)}, m_cfun{cfun}
+{}
+
 /*
 // -*-
-class List:: final : public Object{
+class Builtin:: final : public Callable{
 public:
+Builtin::Builtin(const Builtin& other) noexcept;
+Builtin::Builtin(Builtin&& other) noexcept;
+Builtin& Builtin::operator=(const Builtin& other) noexcept;
+Builtin& Builtin::operator=(Builtin&& other) noexcept;
+Builtin::~Builtin();
 
+Symbol Builtin::type(void) const override;
+bool Builtin::is_callable(void) const override;
+bool Builtin::is_builtin(void) const override;
+Str Builtin::str(void) const override;
+Str Builtin::repr(void) const override;
 
+Self Builtin::call(const Vec<Self>& argv) override;
+Symbol Builtin::name(void) const;
+const CFun& Builtin::cfun(void) const;
 
 private:
-    Vec<Self> m_val;
+    Symbol m_name;
+    CFun m_cfun;
 };
 
+// -*-
+class KeywordFn final : public Callable{
+public:
+    explicit KeywordFn(const Str& name, KFun kfun) noexcept;
+    KeywordFn(const KeywordFn& other) noexcept;
+    KeywordFn(KeywordFn&& other) noexcept;
+    KeywordFn& operator=(const KeywordFn& other) noexcept;
+    KeywordFn& operator=(KeywordFn&& other) noexcept;
+    ~KeywordFn();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_keyword(void) const override;
+    bool is_closure(void) const override;
+    bool is_lambda(void) const override;
+    bool is_function(void) const override;
+    bool is_macro(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Self call(NLisp& nlisp, const Vec<Self>& argv) override;
+    Symbol name(void) const;
+    const KFun& kfun(void) const;
+
+private:
+    Symbol m_name;
+    KFun m_kfun;
+};
+
+// -*-
+class Closure : public Callable{
+    // NOTHING
+};
+
+// -*-
+class Lambda final : public Closure{
+public:
+    explicit Lambda(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    Lambda(const Lambda& other) noexcept;
+    Lambda(Lambda&& other) noexcept;
+    Lambda& operator=(const Lambda& other) noexcept;
+    Lambda& operator=(Lambda&& other) noexcept;
+    ~Lambda();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_closure(void) const override;
+    bool is_lambda(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Self call(const Vec<Self>& argv) override;
+    const Vec<Symbol>& params(void) const;
+    const Vec<Self>& body(void) const;
+    const Env& env(void) const;
+
+private:
+    Vec<Symbol> m_params;
+    Vec<Self> m_body;
+    Env m_env;
+};
+
+// -*-
+class Function final : public Closure{
+public:
+    explicit Function(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    Function(const Function& other) noexcept;
+    Function(Function&& other) noexcept;
+    Function& operator=(const Function& other) noexcept;
+    Function& operator=(Function&& other) noexcept;
+    ~Function();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_closure(void) const override;
+    bool is_function(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Self call(const Vec<Self>& argv) override;
+    const Symbol& name(void) const;
+    const Vec<Symbol>& params(void) const;
+    const Vec<Self>& body(void) const;
+    const Env& env(void) const;
+
+private:
+    Symbol m_name;
+    Vec<Symbol> m_params;
+    Vec<Self> m_body;
+    Env m_env;
+};
+
+// -*-
+class Macro final: public Callable{
+public:
+    explicit Macro(const char* name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    Macro(const Macro& other) noexcept;
+    Macro(Macro&& other) noexcept;
+    Macro& operator=(const Macro& other) noexcept;
+    Macro& operator=(Macro&& other) noexcept;
+    ~Macro();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_macro(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Vec<Self> expand(const Vec<Self>& argv);
+    Self call(const Vec<Self>& argv) override;
+    const Symbol& name(void) const;
+    const Vec<Symbol>& params(void) const;
+    const Vec<Self>& body(void) const;
+    const Env& env(void) const;
+
+private:
+    Symbol m_name;
+    Vec<Symbol> m_params;
+    Vec<Self> m_body;
+    Env m_env;
+};
 */
 
 // -*-
