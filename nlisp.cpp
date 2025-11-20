@@ -483,7 +483,7 @@ private:
 // -*-
 class KeywordFn final : public Callable{
 public:
-    explicit KeywordFn(const Str& name, KFun kfun, u32 minArgc=0, u32 maxArgc=0) noexcept;
+    explicit KeywordFn(const Str& name, KFun kfun, i32 minArgc=-1, i32 maxArgc=-1) noexcept;
     KeywordFn(const KeywordFn& other) noexcept;
     KeywordFn(KeywordFn&& other) noexcept;
     KeywordFn& operator=(const KeywordFn& other) noexcept;
@@ -493,24 +493,20 @@ public:
     Symbol type(void) const override;
     bool is_callable(void) const override;
     bool is_keyword(void) const override;
-    bool is_closure(void) const override;
-    bool is_lambda(void) const override;
-    bool is_function(void) const override;
-    bool is_macro(void) const override;
     Str str(void) const override;
     Str repr(void) const override;
 
     Self call(NLisp& nlisp, const Vec<Self>& argv) override;
     Symbol name(void) const;
     const KFun& kfun(void) const;
-    u32 min_argc(void) const;
-    u32 max_argc(void) const;
+    i32 min_argc(void) const;
+    i32 max_argc(void) const;
 
 private:
     Symbol m_name;
     KFun m_kfun;
-    u32 m_minArgc;
-    u32 m_maxArgc;
+    i32 m_minArgc;
+    i32 m_maxArgc;
 };
 
 // -*-
@@ -540,7 +536,7 @@ public:
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
 
-    u32 argc(void) const;
+    i32 argc(void) const;
 
 private:
     Vec<Symbol> m_params;
@@ -570,7 +566,7 @@ public:
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
-    u32 argc(void) const;
+    i32 argc(void) const;
 
 private:
     Symbol m_name;
@@ -601,7 +597,7 @@ public:
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
     const Env& env(void) const;
-    u32 argc(void) const;
+    i32 argc(void) const;
 
 private:
     Symbol m_name;
@@ -1591,43 +1587,35 @@ i32 Builtin::min_argc(void) const{ return this->m_minArgc; }
 
 // -*-
 i32 Builtin::max_argc(void) const{ return this->m_maxArgc; }
+
+// -*-
+KeywordFn::KeywordFn(const Str& name, KFun kfun, i32 minArgc, i32 maxArgc) noexcept
+: m_name{Symbol(name)}
+, m_kfun{kfun}
+, m_minArgc{minArgc}
+, m_maxArgc{maxArgc}
+{}
+
 /*
-// -*-
-class Builtin:: final : public Callable{
-public:
-
-private:
-    Symbol m_name;
-    CFun m_cfun;
-    i32 m_minArgc;
-    i32 m_maxArgc;
-};
-
-// -*-
 class KeywordFn final : public Callable{
 public:
-    explicit KeywordFn(const Str& name, KFun kfun, u32 minArgc, u32 maxArgc) noexcept;
-    KeywordFn(const KeywordFn& other) noexcept;
-    KeywordFn(KeywordFn&& other) noexcept;
-    KeywordFn& operator=(const KeywordFn& other) noexcept;
-    KeywordFn& operator=(KeywordFn&& other) noexcept;
-    ~KeywordFn();
+KeywordFn::KeywordFn(const KeywordFn& other) noexcept{}
+KeywordFn::KeywordFn(KeywordFn&& other) noexcept{}
+KeywordFn& KeywordFn::operator=(const KeywordFn& other) noexcept{}
+KeywordFn& KeywordFn::operator=(KeywordFn&& other) noexcept{}
+KeywordFn::~KeywordFn(){}
 
-    Symbol type(void) const override;
-    bool is_callable(void) const override;
-    bool is_keyword(void) const override;
-    bool is_closure(void) const override;
-    bool is_lambda(void) const override;
-    bool is_function(void) const override;
-    bool is_macro(void) const override;
-    Str str(void) const override;
-    Str repr(void) const override;
+Symbol KeywordFn::type(void) const{}
+bool KeywordFn::is_callable(void) const{}
+bool KeywordFn::is_keyword(void) const{}
+Str str(void) const{}
+Str repr(void) const{}
 
-    Self call(NLisp& nlisp, const Vec<Self>& argv) override;
-    Symbol name(void) const;
-    const KFun& kfun(void) const;
-    u32 min_argc(void) const;
-    u32 max_argc(void) const;
+Self KeywordFn::call(NLisp& nlisp, const Vec<Self>& argv){}
+Symbol KeywordFn::name(void) const{}
+const KFun& KeywordFn::kfun(void) const{}
+u32 KeywordFn::min_argc(void) const{}
+u32 KeywordFn::max_argc(void) const{}
 
 private:
     Symbol m_name;
