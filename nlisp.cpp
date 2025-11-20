@@ -1391,13 +1391,25 @@ Str List::str(void) const{
     return stream.str();
 }
 
+// -*-
+Str List::repr(void) const{
+    if(this->len() == 0){ return "()"; }
+
+    const auto& vec = this->m_val;
+    std::stringstream stream;
+    stream << "(";
+    for(auto i = 0; i < this->len(); i++){
+        stream << vec[i]->repr();
+        if(i < this->len()-1){ stream << " "; }
+    }
+    stream << ")";
+    return stream.str();
+}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
-
-Str List::repr(void) const{}
-
 List& List::reverse(void){}
 List List::reverse(void) const{}
 usize List::len(void) const{}
