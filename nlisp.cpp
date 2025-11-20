@@ -1676,7 +1676,7 @@ Self KeywordFn::call(NLisp& nlisp, const Vec<Self>& argv){
         }
         throw SyntaxError(stream.str());
     }
-
+    
     auto fn = this->m_kfun;
     return fn(nlisp, argv);
 }
@@ -1768,6 +1768,9 @@ Str Lambda::repr(void) const{
             if(i < this->m_params.size()-1){ stream << " "; }
         }
         stream << ")\n";
+    }
+    if(this->has_doc()){
+        stream << std::quoted(this->docstr()) << std::endl;
     }
     auto xs = List(this->m_body);
     stream << xs.repr() << ")";
@@ -1877,6 +1880,9 @@ Str Function::repr(void) const{
         }
         stream << ")\n";
     }
+    if(this->has_doc()){
+        stream << std::quoted(this->docstr()) << std::endl;
+    }
     auto xs = List(this->m_body);
     stream << xs.repr() << ")";
     return stream.str();
@@ -1963,14 +1969,32 @@ Str Macro::str(void) const{
     return stream.str();
 }
 
+// -*-
+Str Macro::repr(void) const{
+    std::stringstream stream;
+
+    stream << "(macro " << this->m_name.str();
+    if(this->m_params.size()==0){
+        stream << "()\n";
+    }else{
+        stream << "(";
+        for(auto i=0; i < this->m_params.size(); i++){
+            stream << this->m_params[i].repr();
+            if(i < this->m_params.size()-1){ stream << " "; }
+        }
+        stream << ")\n";
+    }
+    if(this->has_doc()){
+        stream << std::quoted(this->docstr()) << std::endl;
+    }
+    auto xs = List(this->m_body);
+    stream << xs.repr() << ")";
+    return stream.str();
+}
+
 /*
 class Macro:: final: public Callable{
 public:
-
-
-
-Str Macro::repr(void) const{}
-
 Vec<Self> Macro::expand(const Vec<Self>& argv){}
 Self Macro::call(const Vec<Self>& argv){}
 const Macro::Symbol& name(void) const{}
