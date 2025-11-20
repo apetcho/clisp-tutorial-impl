@@ -1285,11 +1285,18 @@ Symbol::Symbol(Symbol&& other) noexcept
 : m_val{std::move(other.m_val)}
 {}
 
+// -*-
+Symbol& Symbol::operator=(const Symbol& other) noexcept{
+    if(this != &other){
+        this->m_val = other.m_val;
+    }
+    return *this;
+}
+
 /*
 // -*-
 class Symbol final : public Object{
 public:
-Symbol& Symbol::operator=(const Symbol& other) noexcept{}
 Symbol& Symbol::operator=(Symbol&& other) noexcept{}
 Symbol::~Symbol(){}
 
