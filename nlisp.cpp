@@ -1690,23 +1690,10 @@ const KFun& KeywordFn::kfun(void) const{ return this->m_kfun; }
 // -*-
 i32 KeywordFn::min_argc(void) const{ return this->m_minArgc; }
 
-/*
-class KeywordFn final : public Callable{
-public:
-u32 KeywordFn::max_argc(void) const{}
-
-private:
-    Symbol m_name;
-    KFun m_kfun;
-    u32 m_minArgc;
-    u32 m_maxArgc;
-};
-
 // -*-
-class Closure : public Callable{
-    // NOTHING
-};
+i32 KeywordFn::max_argc(void) const{ return this->m_maxArgc; }
 
+/*
 // -*-
 class Lambda final : public Closure{
 public:
