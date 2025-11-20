@@ -1612,10 +1612,19 @@ KeywordFn::KeywordFn(KeywordFn&& other) noexcept
 , m_maxArgc{std::move(other.m_maxArgc)}
 {}
 
+KeywordFn& KeywordFn::operator=(const KeywordFn& other) noexcept{
+    if(this != &other){
+        this->m_name = other.m_name;
+        this->m_kfun = other.m_kfun;
+        this->m_minArgc = other.m_minArgc;
+        this->m_maxArgc = other.m_maxArgc;
+    }
+    return *this;
+}
+
 /*
 class KeywordFn final : public Callable{
 public:
-KeywordFn& KeywordFn::operator=(const KeywordFn& other) noexcept{}
 KeywordFn& KeywordFn::operator=(KeywordFn&& other) noexcept{}
 KeywordFn::~KeywordFn(){}
 
