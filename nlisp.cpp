@@ -1930,13 +1930,24 @@ Macro& Macro::operator=(const Macro& other) noexcept{
         this->m_env = other.m_env;
     }
     return *this;
-};
+}
+
+// -*-
+Macro& Macro::operator=(Macro&& other) noexcept{
+    if(this != &other){
+        this->m_name = std::move(other.m_name);
+        this->m_params = std::move(other.m_params);
+        this->m_body = std::move(other.m_body);
+        this->m_env = std::move(other.m_env);
+    }
+    return *this;
+}
 
 /*
 class Macro:: final: public Callable{
 public:
 
-Macro& Macro::operator=(Macro&& other) noexcept{}
+
 Macro::~Macro(){}
 
 Symbol Macro::type(void) const{}
