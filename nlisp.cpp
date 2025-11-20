@@ -1622,10 +1622,20 @@ KeywordFn& KeywordFn::operator=(const KeywordFn& other) noexcept{
     return *this;
 }
 
+// -*-
+KeywordFn& KeywordFn::operator=(KeywordFn&& other) noexcept{
+    if(this != &other){
+        this->m_name = std::move(other.m_name);
+        this->m_kfun = std::move(other.m_kfun);
+        this->m_minArgc = std::move(other.m_minArgc);
+        this->m_maxArgc = std::move(other.m_maxArgc);
+    }
+    return *this;
+}
+
 /*
 class KeywordFn final : public Callable{
 public:
-KeywordFn& KeywordFn::operator=(KeywordFn&& other) noexcept{}
 KeywordFn::~KeywordFn(){}
 
 Symbol KeywordFn::type(void) const{}
