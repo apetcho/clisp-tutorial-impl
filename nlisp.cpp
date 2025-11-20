@@ -1891,10 +1891,13 @@ const Vec<Symbol>& Function::params(void) const{ return this->m_params; }
 // -*-
 const Vec<Self>& Function::body(void) const{ return this->m_body; }
 
+// -*-
+const Env& Function::env(void) const{ return this->m_env; }
+
 /*
 class Function final : public Closure{
 public:
-const Env& Function::env(void) const{}
+
 i32 Function::argc(void) const{}
 
 private:
