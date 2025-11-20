@@ -1714,11 +1714,20 @@ Lambda::Lambda(Lambda&& other) noexcept
 , m_env{std::move(other.m_env)}
 {}
 
+// -*-
+Lambda& Lambda::operator=(const Lambda& other) noexcept{
+    if(this != &other){
+        this->m_params = other.m_params;
+        this->m_body = other.m_body;
+        this->m_env = other.m_env;
+    }
+    return *this;
+}
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
-Lambda& Lambda::operator=(const Lambda& other) noexcept{}
 Lambda& Lambda::operator=(Lambda&& other) noexcept{}
 Lambda::~Lambda(){}
 
