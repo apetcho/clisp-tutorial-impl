@@ -1343,11 +1343,15 @@ List::List(const List& xs) noexcept
 : m_val{xs.m_val}
 {}
 
+// -*-
+List::List(List&& xs) noexcept
+: m_val{std::move(xs.m_val)}
+{}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
-List::List(List&& xs) noexcept{}
 List& List::operator=(const List& xs) noexcept{}
 List& List::operator=(List&& xs) noexcept{}
 List::~List(){}
