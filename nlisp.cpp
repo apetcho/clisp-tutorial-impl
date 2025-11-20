@@ -1023,13 +1023,24 @@ Number operator+(const Number& lhs, const Number& rhs){
     return Number((x + y));
 }
 
+// -*-
+Number operator-(const Number& lhs, const Number& rhs){
+    if(lhs.is_integer() && rhs.is_integer()){
+        auto x = static_cast<i64>(lhs);
+        auto y = static_cast<i64>(rhs);
+        return Number((x - y));
+    }
+    auto x = static_cast<f64>(lhs);
+    auto y = static_cast<f64>(rhs);
+    return Number((x - y));
+}
+
 /*
 class Number:: final : public Object{
 public:
-Number operator-(const Number& lhs, const Number& rhs);
-Number operator*(const Number& lhs, const Number& rhs);
-Number operator/(const Number& lhs, const Number& rhs);
-Number operator%(const Number& lhs, const Number& rhs);
+Number operator*(const Number& lhs, const Number& rhs){}
+Number operator/(const Number& lhs, const Number& rhs){}
+Number operator%(const Number& lhs, const Number& rhs){}
 
 bool operator==(const Number& lhs, const Number& rhs);
 bool operator!=(const Number& lhs, const Number& rhs);
