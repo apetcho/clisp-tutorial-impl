@@ -1580,12 +1580,14 @@ Self Builtin::call(const Vec<Self>& argv){
 // -*-
 Symbol Builtin::name(void) const{ return this->m_name; }
 
+// -*-
+const CFun& Builtin::cfun(void) const{ return this->m_cfun; }
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
 
-const CFun& Builtin::cfun(void) const;
 i32 Builtin::min_argc(void) const;
 i32 Builtin::max_argc(void) const;
 
