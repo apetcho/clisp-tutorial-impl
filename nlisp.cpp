@@ -1789,13 +1789,15 @@ const Env& Lambda::env(void) const{
     return this->m_env;
 }
 
+// -*-
+i32 Lambda::argc(void) const{ return this->m_params.size(); }
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
 
 
-u32 Lambda::argc(void) const{}
 
 private:
     Vec<Symbol> m_params;
