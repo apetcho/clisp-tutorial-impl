@@ -1756,14 +1756,29 @@ Str Lambda::str(void) const{
     return stream.str();
 }
 
+// -*-
+Str Lambda::repr(void) const{
+    std::stringstream stream;
+    stream << "(lambda ";
+    if(this->m_params.size()==0){ stream << "()\n"; }
+    else{
+        stream << "(";
+        for(auto i=0; i < this->m_params.size(); i++){
+            stream << this->m_params[i].repr();
+            if(i < this->m_params.size()-1){ stream << " "; }
+        }
+        stream << ")\n";
+    }
+    auto xs = List(this->m_body);
+    stream << xs.repr() << ")";
+    return stream.str();
+}
+
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
-
-
-Str Lambda::repr(void) const{}
-
 Self Lambda::call(const Vec<Self>& argv){}
 const Lambda::Vec<Symbol>& params(void) const{}
 const Lambda::Vec<Self>& body(void) const{}
