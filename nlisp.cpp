@@ -1189,11 +1189,15 @@ String::String(const String& other) noexcept
 : m_val{other.m_val}
 {}
 
+// -*-
+String::String(String&& other) noexcept
+: m_val{std::move(other.m_val)}
+{}
+
 /*
 // -*-
 class String final : public Object{
 public:
-String::String(String&& other) noexcept{}
 String& String::operator=(const String& other) noexcept{}
 String& String::operator=(String&& other) noexcept{}
 String::~String(){}
