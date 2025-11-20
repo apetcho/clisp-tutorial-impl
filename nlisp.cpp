@@ -1309,11 +1309,13 @@ Symbol Symbol::type(void) const{
     return Symbol("symbol");
 }
 
+// -*-
+bool Symbol::is_symbol(void) const{ return true; }
+
 /*
 // -*-
 class Symbol final : public Object{
 public:
-bool Symbol::is_symbol(void) const{}
 Str Symbol::str(void) const{}
 Str Symbol::repr(void) const{}
 
