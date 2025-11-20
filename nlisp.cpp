@@ -1270,10 +1270,29 @@ bool operator>(const String& lhs, const String& rhs){
     return !(lhs <= rhs);
 }
 
+// -*-
+Symbol::Symbol(const Str& val) noexcept
+: m_val{val}
+{}
+
 /*
 // -*-
-class String final : public Object{
+class Symbol final : public Object{
 public:
+
+Symbol::Symbol(const Symbol& other) noexcept{}
+Symbol::Symbol(Symbol&& other) noexcept{}
+Symbol& Symbol::operator=(const Symbol& other) noexcept{}
+Symbol& Symbol::operator=(Symbol&& other) noexcept{}
+Symbol::~Symbol(){}
+
+Symbol Symbol::type(void) const{}
+bool Symbol::is_symbol(void) const{}
+Str Symbol::str(void) const{}
+Str Symbol::repr(void) const{}
+
+bool operator==(const Symbol& lhs, const Symbol& rhs){}
+bool operator!=(const Symbol& lhs, const Symbol& rhs){}
 
 private:
     Str m_val;
