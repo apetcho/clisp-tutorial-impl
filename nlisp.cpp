@@ -1921,10 +1921,21 @@ Macro::Macro(Macro&& other) noexcept
 , m_env{std::move(other.m_env)}
 {}
 
+// -*-
+Macro& Macro::operator=(const Macro& other) noexcept{
+    if(this != &other){
+        this->m_name = other.m_name;
+        this->m_params = other.m_params;
+        this->m_body = other.m_body;
+        this->m_env = other.m_env;
+    }
+    return *this;
+};
+
 /*
 class Macro:: final: public Callable{
 public:
-Macro& Macro::operator=(const Macro& other) noexcept{};
+
 Macro& Macro::operator=(Macro&& other) noexcept{}
 Macro::~Macro(){}
 
