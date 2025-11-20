@@ -1779,12 +1779,16 @@ const Vec<Symbol>& Lambda::params(void) const{
     return this->m_params;
 }
 
+// -*-
+const Vec<Self>& Lambda::body(void) const{
+    return this->m_body;
+}
+
 /*
 // -*-
 class Lambda final : public Closure{
 public:
 
-const Vec<Self>& Lambda::body(void) const{}
 const Env& Lambda::env(void) const{}
 u32 Lambda::argc(void) const{}
 
