@@ -1943,12 +1943,12 @@ Macro& Macro::operator=(Macro&& other) noexcept{
     return *this;
 }
 
+// -*-
+Macro::~Macro(){}
+
 /*
 class Macro:: final: public Callable{
 public:
-
-
-Macro::~Macro(){}
 
 Symbol Macro::type(void) const{}
 bool Macro::is_callable(void) const{}
