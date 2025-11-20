@@ -1522,12 +1522,14 @@ Builtin& Builtin::operator=(Builtin&& other) noexcept{
 // -*-
 Builtin::~Builtin(){}
 
+// -*-
+Symbol Builtin::type(void) const{ return Symbol("builtin"); }
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
 
-Symbol Builtin::type(void) const override;
 bool Builtin::is_callable(void) const override;
 bool Builtin::is_builtin(void) const override;
 Str Builtin::str(void) const override;
