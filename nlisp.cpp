@@ -2004,18 +2004,9 @@ const Vec<Self>& Macro::body(void) const{ return this->m_body; }
 // -*-
 const Env& Macro::env(void) const{ return this->m_env; }
 
-/*
-class Macro:: final: public Callable{
-public:
-i32 Macro::argc(void) const{}
+// -*-
+i32 Macro::argc(void) const{ return this->m_params.size(); }
 
-private:
-    Symbol m_name;
-    Vec<Symbol> m_params;
-    Vec<Self> m_body;
-    Env m_env;
-};
-*/
 
 // -*-
 Self share(void);
