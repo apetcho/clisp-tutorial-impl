@@ -1224,11 +1224,15 @@ usize String::len(void) const{
     return this->m_val.length();
 }
 
+// -*-
+String::operator Str(){
+    return this->m_val;
+}
+
 /*
 // -*-
 class String final : public Object{
 public:
-String::operator Str(){}
 String::operator Str() const{}
 
 String operator+(const String& lhs, const String& rhs){}
