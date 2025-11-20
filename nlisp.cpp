@@ -1510,11 +1510,19 @@ Builtin& Builtin::operator=(const Builtin& other) noexcept{
     return *this;
 }
 
+// -*-
+Builtin& Builtin::operator=(Builtin&& other) noexcept{
+    if(this != &other){
+        this->m_name = std::move(other.m_name);
+        this->m_cfun = std::move(other.m_cfun);
+    }
+    return *this;
+}
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
-Builtin& Builtin::operator=(Builtin&& other) noexcept;
 Builtin::~Builtin();
 
 Symbol Builtin::type(void) const override;
