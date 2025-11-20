@@ -1490,11 +1490,15 @@ Builtin::Builtin(const Str& name, CFun cfun) noexcept
 : m_name{Symbol(name)}, m_cfun{cfun}
 {}
 
+// -*-
+Builtin::Builtin(const Builtin& other) noexcept
+: m_name{other.m_name}, m_cfun{other.m_cfun}
+{}
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
-Builtin::Builtin(const Builtin& other) noexcept;
 Builtin::Builtin(Builtin&& other) noexcept;
 Builtin& Builtin::operator=(const Builtin& other) noexcept;
 Builtin& Builtin::operator=(Builtin&& other) noexcept;
