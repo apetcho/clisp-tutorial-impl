@@ -1465,11 +1465,15 @@ usize List::len(void) const{
     return this->m_val.size();
 }
 
+// -*-
+Vec<Self> List::as_vec(void) const{
+    return this->m_val;
+}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
-Vec<Self> List::as_vec(void) const{}
 Vec<Self> List::as_vec(void){}
 
 List operator+(const List& lhs, const List& rhs){}
