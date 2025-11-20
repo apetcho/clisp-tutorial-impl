@@ -1531,11 +1531,18 @@ bool Builtin::is_callable(void) const{ return true; }
 // -*-
 bool Builtin::is_builtin(void) const{ return true; }
 
+// -*-
+Str Builtin::str(void) const{
+    std::stringstream stream;
+    stream << "<builtin::" << this->name().str();
+    stream << " at 0x" << std::hex << this->m_cfun << ">";
+    return stream.str();
+}
+
 /*
 // -*-
 class Builtin:: final : public Callable{
 public:
-Str Builtin::str(void) const override;
 Str Builtin::repr(void) const override;
 
 Self Builtin::call(const Vec<Self>& argv) override;
