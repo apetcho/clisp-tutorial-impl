@@ -1827,10 +1827,21 @@ Function& Function::operator=(const Function& other) noexcept{
     return *this;
 }
 
+// -*-
+Function& Function::operator=(Function&& other) noexcept{
+    if(this != &other){
+        this->m_name = other.m_name;
+        this->m_params = other.m_params;
+        this->m_body = other.m_body;
+        this->m_env = other.m_env;
+    }
+    return *this;
+}
+
 /*
 class Function final : public Closure{
 public:
-Function& Function::operator=(Function&& other) noexcept{}
+
 Function::~Function(){}
 
 Symbol Function::type(void) const{}
