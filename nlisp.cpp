@@ -1240,11 +1240,15 @@ String operator+(const String& lhs, const String& rhs){
     return String(str);
 }
 
+// -*-
+bool operator==(const String& lhs, const String& rhs){
+    return (lhs.m_val == rhs.m_val);
+}
+
 /*
 // -*-
 class String final : public Object{
 public:
-bool operator==(const String& lhs, const String& rhs){}
 bool operator!=(const String& lhs, const String& rhs){}
 bool operator<=(const String& lhs, const String& rhs){}
 bool operator>=(const String& lhs, const String& rhs){}
