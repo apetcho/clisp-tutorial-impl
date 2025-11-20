@@ -1179,13 +1179,15 @@ String::String() noexcept
 : m_val{}
 {}
 
+// -*-
+String::String(const Str& str) noexcept
+: m_val{str}
+{}
 
 /*
 // -*-
 class String final : public Object{
 public:
-
-String::String(const Str& str) noexcept{}
 String::String(const String& other) noexcept{}
 String::String(String&& other) noexcept{}
 String& String::operator=(const String& other) noexcept{}
