@@ -1792,42 +1792,36 @@ const Env& Lambda::env(void) const{
 // -*-
 i32 Lambda::argc(void) const{ return this->m_params.size(); }
 
+// -*-
+Function::Function(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept
+: m_name{Symbol(name)}
+, m_params{params}
+, m_body{body}
+, m_env{env}
+{}
+
 /*
-// -*-
-class Lambda final : public Closure{
-public:
-
-
-
-private:
-    Vec<Symbol> m_params;
-    Vec<Self> m_body;
-    Env m_env;
-};
-
-// -*-
 class Function final : public Closure{
 public:
-    explicit Function(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
-    Function(const Function& other) noexcept;
-    Function(Function&& other) noexcept;
-    Function& operator=(const Function& other) noexcept;
-    Function& operator=(Function&& other) noexcept;
-    ~Function();
+Function::Function(const Function& other) noexcept{}
+Function::Function(Function&& other) noexcept{}
+Function& Function::operator=(const Function& other) noexcept{}
+Function& Function::operator=(Function&& other) noexcept{}
+Function::~Function(){}
 
-    Symbol type(void) const override;
-    bool is_callable(void) const override;
-    bool is_closure(void) const override;
-    bool is_function(void) const override;
-    Str str(void) const override;
-    Str repr(void) const override;
+Symbol Function::type(void) const{}
+bool Function::is_callable(void) const{}
+bool Function::is_closure(void) const{}
+bool Function::is_function(void) const{}
+Str Function::str(void) const{}
+Str Function::repr(void) const{}
 
-    Self call(const Vec<Self>& argv) override;
-    const Symbol& name(void) const;
-    const Vec<Symbol>& params(void) const;
-    const Vec<Self>& body(void) const;
-    const Env& env(void) const;
-    u32 argc(void) const;
+Self Function::call(const Vec<Self>& argv){}
+const Function::Symbol& name(void) const{}
+const Function::Vec<Symbol>& params(void) const{}
+const Function::Vec<Self>& body(void) const{}
+const Function::Env& env(void) const{}
+i32 Function::argc(void) const{}
 
 private:
     Symbol m_name;
