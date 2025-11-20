@@ -1846,11 +1846,13 @@ Symbol Function::type(void) const{
     return Symbol("function");
 }
 
+// -*-
+bool Function::is_callable(void) const{ return true; }
+
 /*
 class Function final : public Closure{
 public:
 
-bool Function::is_callable(void) const{}
 bool Function::is_closure(void) const{}
 bool Function::is_function(void) const{}
 Str Function::str(void) const{}
