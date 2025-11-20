@@ -1275,12 +1275,16 @@ Symbol::Symbol(const Str& val) noexcept
 : m_val{val}
 {}
 
+// -*-
+Symbol::Symbol(const Symbol& other) noexcept
+: m_val{other.m_val}
+{}
+
 /*
 // -*-
 class Symbol final : public Object{
 public:
 
-Symbol::Symbol(const Symbol& other) noexcept{}
 Symbol::Symbol(Symbol&& other) noexcept{}
 Symbol& Symbol::operator=(const Symbol& other) noexcept{}
 Symbol& Symbol::operator=(Symbol&& other) noexcept{}
