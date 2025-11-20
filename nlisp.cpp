@@ -1158,19 +1158,15 @@ void Number::get(i64& num) const{
     }
 }
 
-/*
-class Number:: final : public Object{
-public:
-private:
-    using Value = std::variant<f64, i64>;
-
-    bool m_floating;
-    Value m_value;
-
-void Number::get(f64& num) const{}
-};
-
-*/
+// -*-
+void Number::get(f64& num) const{
+    if(this->m_floating){
+        num = std::get<f64>(this->m_value);
+    }else{
+        auto x = std::get<i64>(this->m_value);
+        num = static_cast<f64>(x);
+    }
+}
 
 // -*-
 Self share(void);
