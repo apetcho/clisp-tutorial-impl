@@ -1885,11 +1885,12 @@ Str Function::repr(void) const{
 // -*-
 const Symbol& Function::name(void) const{ return this->m_name; }
 
+// -*-
+const Vec<Symbol>& Function::params(void) const{ return this->m_params; }
+
 /*
 class Function final : public Closure{
 public:
-
-const Function::Vec<Symbol>& params(void) const{}
 const Function::Vec<Self>& body(void) const{}
 const Function::Env& env(void) const{}
 i32 Function::argc(void) const{}
