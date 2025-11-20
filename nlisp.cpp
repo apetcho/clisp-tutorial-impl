@@ -1681,11 +1681,12 @@ Self KeywordFn::call(NLisp& nlisp, const Vec<Self>& argv){
     return fn(nlisp, argv);
 }
 
+// -*-
+Symbol KeywordFn::name(void) const{ return this->m_name; }
+
 /*
 class KeywordFn final : public Callable{
 public:
-
-Symbol KeywordFn::name(void) const{}
 const KFun& KeywordFn::kfun(void) const{}
 u32 KeywordFn::min_argc(void) const{}
 u32 KeywordFn::max_argc(void) const{}
