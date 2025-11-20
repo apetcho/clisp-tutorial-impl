@@ -1376,12 +1376,26 @@ bool List::is_nil(void) const{ return this->len()==0; }
 // -*-
 bool List::is_list(void) const{ return true; }
 
+// -*-
+Str List::str(void) const{
+    if(this->len() == 0){ return "()"; }
+
+    const auto& vec = this->m_val;
+    std::stringstream stream;
+    stream << "(";
+    for(auto i = 0; i < this->len(); i++){
+        stream << vec[i]->str();
+        if(i < this->len()-1){ stream << " "; }
+    }
+    stream << ")";
+    return stream.str();
+}
+
 /*
 // -*-
 class List:: final : public Object{
 public:
 
-Str List::str(void) const{}
 Str List::repr(void) const{}
 
 List& List::reverse(void){}
