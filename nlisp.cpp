@@ -578,7 +578,7 @@ private:
 // -*-
 class Macro final: public Callable{
 public:
-    explicit Macro(const char* name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    explicit Macro(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
     Macro(const Macro& other) noexcept;
     Macro(Macro&& other) noexcept;
     Macro& operator=(const Macro& other) noexcept;
@@ -1897,29 +1897,37 @@ const Env& Function::env(void) const{ return this->m_env; }
 // -*-
 i32 Function::argc(void) const{ return this->m_params.size(); }
 
+// -*-
+Macro::Macro(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept
+: m_name{Symbol(name)}
+, m_params{params}
+, m_body{body}
+, m_env{env}
+{}
+
 /*
-class Macro final: public Callable{
+class Macro:: final: public Callable{
 public:
-    explicit Macro(const char* name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
-    Macro(const Macro& other) noexcept;
-    Macro(Macro&& other) noexcept;
-    Macro& operator=(const Macro& other) noexcept;
-    Macro& operator=(Macro&& other) noexcept;
-    ~Macro();
 
-    Symbol type(void) const override;
-    bool is_callable(void) const override;
-    bool is_macro(void) const override;
-    Str str(void) const override;
-    Str repr(void) const override;
+Macro::Macro(const Macro& other) noexcept{}
+Macro::Macro(Macro&& other) noexcept{}
+Macro& Macro::operator=(const Macro& other) noexcept{};
+Macro& Macro::operator=(Macro&& other) noexcept{}
+Macro::~Macro(){}
 
-    Vec<Self> expand(const Vec<Self>& argv);
-    Self call(const Vec<Self>& argv) override;
-    const Symbol& name(void) const;
-    const Vec<Symbol>& params(void) const;
-    const Vec<Self>& body(void) const;
-    const Env& env(void) const;
-    u32 argc(void) const;
+Symbol Macro::type(void) const{}
+bool Macro::is_callable(void) const{}
+bool Macro::is_macro(void) const{}
+Str Macro::str(void) const{}
+Str Macro::repr(void) const{}
+
+Vec<Self> Macro::expand(const Vec<Self>& argv){}
+Self Macro::call(const Vec<Self>& argv){}
+const Macro::Symbol& name(void) const{}
+const Macro::Vec<Symbol>& params(void) const{}
+const Macro::Vec<Self>& body(void) const{}
+const Macro::Env& env(void) const{}
+i32 Macro::argc(void) const{}
 
 private:
     Symbol m_name;
