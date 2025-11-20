@@ -1949,11 +1949,14 @@ Macro::~Macro(){}
 // -*-
 Symbol Macro::type(void) const{ return Symbol("macro"); }
 
+// -*-
+bool Macro::is_callable(void) const{ return true; }
+
 /*
 class Macro:: final: public Callable{
 public:
 
-bool Macro::is_callable(void) const{}
+
 bool Macro::is_macro(void) const{}
 Str Macro::str(void) const{}
 Str Macro::repr(void) const{}
