@@ -1841,10 +1841,15 @@ Function& Function::operator=(Function&& other) noexcept{
 // -*-
 Function::~Function(){}
 
+// -*-
+Symbol Function::type(void) const{
+    return Symbol("function");
+}
+
 /*
 class Function final : public Closure{
 public:
-Symbol Function::type(void) const{}
+
 bool Function::is_callable(void) const{}
 bool Function::is_closure(void) const{}
 bool Function::is_function(void) const{}
