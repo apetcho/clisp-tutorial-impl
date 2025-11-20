@@ -906,12 +906,18 @@ Number& Number::operator=(const Number& other) noexcept{
     return *this;
 }
 
+Number& Number::operator=(Number&& other) noexcept{
+    if(this != &other){
+        this->m_floating = std::move(other.m_floating);
+        this->m_value = std::move(other.m_value);
+    }
+    return *this;
+}
+
 /*
 class Number:: final : public Object{
 public:
-Number& Number::operator=(Number&& other) noexcept;
-
-Symbol tNumber::ype(void) const override;
+Symbol Number::ype(void) const override;
 bool Number::is_number(void) const override{ return true; }
 bool Number::is_integer(void) const override{ return this->m_floating ? false : true; }
 bool Number::is_float(void) const override{ return this->m_floating; }
