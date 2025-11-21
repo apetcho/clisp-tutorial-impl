@@ -2075,7 +2075,11 @@ inline Self share(const String& str){
     return std::make_shared<String>(str);
 }
 
-inline Self share(const List& xs);
+// -*-
+inline Self share(const List& xs){
+    return std::make_shared<List>(xs);
+}
+
 inline Self share(const Builtin& builtin);
 inline Self share(const Lambda& lambda);
 inline Self share(const Function& function);
