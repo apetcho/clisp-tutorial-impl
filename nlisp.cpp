@@ -2181,8 +2181,8 @@ private:
     bool match(const Token& token, const Str& sym);
     bool match(const Token& token, const Symbol& sym);
     bool is_eof(void);
-    void expect(TokenKind kind);
-    void expect(const Str& sym);
+    void expect(TokenKind kind, TokenKind expected);
+    void expect(const Str& sym, const Str& expected);
     Token next_token(void);
     Self parse_number(void);
     Self parse_symbol(void);
@@ -2210,6 +2210,7 @@ public:
     static void run(const fs::path& filepath);
 
     static bool is_keyword(const Str& word);
+    static Str to_string(TokenKind kind);
 
 private:
     Env m_runtime;
@@ -2755,6 +2756,17 @@ bool Parser::is_eof(void){
     return (this->m_offset >= this->m_src.length());
 }
 
+// -*-
+void Parser::expect(TokenKind kind, TokenKind expected){
+    auto lhs = NLisp::to_string(kind);
+    auto rhs = NLisp::to_string(expected);
+    if(lhs != rhs){
+        std::stringstream stream;
+        stream << "invalid token found. Expected '" << lhs << "' but got '";
+        stream << rhs << "'";
+        throw SyntaxError(stream.str());
+    }
+}
 
 /*
 // -*-
@@ -2771,8 +2783,7 @@ private:
     i32 m_col;
 
 
-void Parser::expect(TokenKind kind);
-void Parser::expect(const Str& sym);
+void Parser::expect(const Str& sym, const Str& expected);
 Token Parser::next_token(void);
 Self Parser::parse_number(void);
 Self Parser::parse_symbol(void);
