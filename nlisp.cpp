@@ -2145,7 +2145,10 @@ inline Self share(KeywordFn&& kwfn){
     return std::make_shared<KeywordFn>(std::move(kwfn));
 }
 
-inline Self share(Macro&& macro);
+// -*-
+inline Self share(Macro&& macro){
+    return std::make_shared<Macro>(std::move(macro));
+}
 
 // -*-
 class Parser final{
