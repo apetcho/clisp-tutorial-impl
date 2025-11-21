@@ -2443,14 +2443,33 @@ Object* Env::update(const Str& key, const Lambda& val){
     return self;
 }
 
+// -*-
+Object* Env::update(const Str& key, const Function& val){
+    if(NLisp::is_keyword(key)){
+        std::stringstream stream;
+        stream << "`" << key << "' is a keyword: cannot be update.";
+        throw ValueError(stream.str());
+    }
+    Object* self = nullptr;
+    self = this->find(key);
+    if(self == nullptr){
+        std::stringstream stream;
+        stream << "undefined symbol or variable `" << key << "'";
+        throw RuntimeError(stream.str());
+    }
+
+    if(!this->contains(key)){
+        std::stringstream stream;
+        stream << "symbol `" << key << "' is defined out of scope.";
+        throw RuntimeError(stream.str());
+    }
+    this->m_bindings[key] = share(val);
+    return self;
+}
+
 /*
 class Env:: final{
 public:
-
-
-Object* Env::update(const Str& key, const Function& val){
-    return nullptr;
-}
 Object* Env::update(const Str& key, const Macro& val){
     return nullptr;
 }
