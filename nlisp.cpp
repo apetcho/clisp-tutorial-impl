@@ -2060,7 +2060,12 @@ inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& b
     return std::make_shared<Function>(name, params, body, env);
 }
 
-inline Self share(const Number& num);
+// -*-
+inline Self share(const Number& num){
+    return std::make_shared<Number>(num);
+}
+
+// -*-
 inline Self share(const Symbol& sym);
 inline Self share(const String& str);
 inline Self share(const List& xs);
