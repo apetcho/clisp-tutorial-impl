@@ -2745,6 +2745,11 @@ bool Parser::match(const Token& token, const Str& sym){
     return token.text == sym;
 }
 
+// -*-
+bool Parser::match(const Token& token, const Symbol& sym){
+    return (token.text == sym.str());
+}
+
 
 /*
 // -*-
@@ -2761,7 +2766,6 @@ private:
     i32 m_col;
 
 
-bool Parser::match(const Token& token, const Symbol& sym);
 bool Parser::is_eof(void);
 void Parser::expect(TokenKind kind);
 void Parser::expect(const Str& sym);
