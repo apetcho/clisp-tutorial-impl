@@ -2066,7 +2066,11 @@ inline Self share(const Number& num){
 }
 
 // -*-
-inline Self share(const Symbol& sym);
+inline Self share(const Symbol& sym){
+    return std::make_shared<Symbol>(sym);
+}
+
+
 inline Self share(const String& str);
 inline Self share(const List& xs);
 inline Self share(const Builtin& builtin);
