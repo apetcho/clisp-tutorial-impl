@@ -245,7 +245,7 @@ public:
 
     Object* get(const Str& key) const;
     Object* find(const Str& key) const;
-    bool contains(void) const;
+    bool contains(const Str& key) const;
 
 private:
     Dict m_bindings;
@@ -2040,6 +2040,142 @@ Self share(KeywordFn&& kwfn);
 Self share(Macro&& macro);
 
 
+// -*-
+class Parser final{
+public:
+    explicit Parser() noexcept = default;
+    explicit Parser(const Str& src) noexcept;
+    explicit Parser(std::ifstream&& stream)noexcept;
+    Parser(const Parser&) = delete;
+    Parser& operator=(const Parser&) = delete;
+    Parser(Parser&& other) noexcept;
+    Parser& operator=(Parser&& other) noexcept;
+    ~Parser() = default;
+
+    Vec<Self> parse(void);
+
+private:
+    Str m_src;
+    i32 m_offset;
+    i32 m_row;
+    i32 m_col;
+
+    bool is_symbol_char(i32 c);
+    void skip_whitespace(void);
+    void skip_comment(void);
+    void advance(i32 idx=1);
+    i32 peek(i32 idx=0);
+    bool match(const Token& token, const Str& sym);
+    bool match(const Token& token, const Symbol& sym);
+    bool is_eof(void);
+    void expect(TokenKind kind);
+    void expect(const Str& sym);
+    Token next_token(void);
+    Self parse_number(void);
+    Self parse_symbol(void);
+    Self parse_string(void);
+    Self parse_list(void);
+};
+
+// -*-
+class NLisp final{
+public:
+    explicit NLisp() noexcept;
+    explicit NLisp(const NLisp& other) noexcept;
+    explicit NLisp(NLisp&& other) noexcept;
+    NLisp& operator=(const NLisp& other) noexcept;
+    NLisp& operator=(NLisp&& other) noexcept;
+    ~NLisp();
+
+    static Env prelude;
+    static Env globalEnv;
+
+    static void init_prelude(void);
+    static void init_global_env(void);
+
+    static void repl(void);
+    static void run(const fs::path& filepath);
+
+    static bool is_keyword(const Str& word);
+
+private:
+    Env m_runtime;
+
+public:
+    static Self cfun_integer(const Vec<Self>& argv);
+    static Self cfun_float(const Vec<Self>& argv);
+    static Self cfun_string(const Vec<Self>& argv);
+    static Self cfun_symbol(const Vec<Self>& argv);
+    static Self cfun_list(const Vec<Self>& argv);
+    static Self cfun_isInteger(const Vec<Self>& argv);
+    static Self cfun_isFloat(const Vec<Self>& argv);
+    static Self cfun_isNumber(const Vec<Self>& argv);
+    static Self cfun_isString(const Vec<Self>& argv);
+    static Self cfun_isSymbol(const Vec<Self>& argv);
+    static Self cfun_isList(const Vec<Self>& argv);
+    static Self cfun_isCallable(const Vec<Self>& argv);
+    static Self cfun_isBuiltin(const Vec<Self>& argv);
+    static Self cfun_isClosure(const Vec<Self>& argv);
+    static Self cfun_isFunction(const Vec<Self>& argv);
+    static Self cfun_isMacro(const Vec<Self>& argv);
+    static Self cfun_typeof(const Vec<Self>& argv);
+    static Self cfun_add(const Vec<Self>& argv);
+    static Self cfun_sub(const Vec<Self>& argv);
+    static Self cfun_mul(const Vec<Self>& argv);
+    static Self cfun_div(const Vec<Self>& argv);
+    static Self cfun_mod(const Vec<Self>& argv);
+    static Self cfun_lt(const Vec<Self>& argv);
+    static Self cfun_le(const Vec<Self>& argv);
+    static Self cfun_gt(const Vec<Self>& argv);
+    static Self cfun_ge(const Vec<Self>& argv);
+    static Self cfun_eq(const Vec<Self>& argv);
+    static Self cfun_ne(const Vec<Self>& argv);
+    static Self cfun_cons(const Vec<Self>& argv);
+    static Self cfun_car(const Vec<Self>& argv);
+    static Self cfun_cdr(const Vec<Self>& argv);
+    static Self cfun_concat(const Vec<Self>& argv);
+    static Self cfun_len(const Vec<Self>& argv);
+    static Self cfun_get(const Vec<Self>& argv);
+    static Self cfun_set(const Vec<Self>& argv);
+    static Self cfun_format(const Vec<Self>& argv);
+    static Self cfun_print(const Vec<Self>& argv);
+    static Self cfun_eprint(const Vec<Self>& argv);
+    static Self cfun_println(const Vec<Self>& argv);
+    static Self cfun_eprinln(const Vec<Self>& argv);
+    static Self cfun_panic(const Vec<Self>& argv);
+    static Self cfun_input(const Vec<Self>& argv);
+    static Self cfun_min(const Vec<Self>& argv);
+    static Self cfun_max(const Vec<Self>& argv);
+    static Self cfun_map(const Vec<Self>& argv);
+    static Self cfun_filter(const Vec<Self>& argv);
+    static Self cfun_reduce(const Vec<Self>& argv);
+    static Self cfun_apply(const Vec<Self>& argv);
+    static Self cfun_zip(const Vec<Self>& argv);
+    static Self cfun_random(const Vec<Self>& argv);
+    static Self cfun_linspace(const Vec<Self>& argv);
+    static Self cfun_range(const Vec<Self>& argv);
+    static Self cfun_eval(const Vec<Self>& argv);
+    static Self cfun_help(const Vec<Self>& argv);
+    static Self cfun_macroexpand(const Vec<Self>& argv);
+    // static Self cfun_(const Vec<Self>& argv);
+
+    // -*-
+    static Self kfun_var(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_let(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_define(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_lambda(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_fun(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_macro(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_while(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_if(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_cond(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_progn(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_quasiquote(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_quote(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_unquote(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_unquote_splicing(NLisp nlisp, const Vec<Self>& argv);
+};
+
 // --------------------------------------------------------------------
 // -*- Env: the environment                                         -*-
 // --------------------------------------------------------------------
@@ -2139,10 +2275,33 @@ void Env::add(const Str& key, const Macro& val){
     this->m_bindings[key] = share(val);
 }
 
+// -*-
+Object* Env::update(const Str& key, const Nil& val){
+    if(NLisp::is_keyword(key)){
+        std::stringstream stream;
+        stream << "`" << key << "' is a keyword: cannot be update.";
+        throw ValueError(stream.str());
+    }
+    Object* self = nullptr;
+    self = this->find(key);
+    if(self == nullptr){
+        std::stringstream stream;
+        stream << "undefined symbol or variable `" << key << "'";
+        throw RuntimeError(stream.str());
+    }
+
+    if(!this->contains(key)){
+        std::stringstream stream;
+        stream << "symbol `" << key << "' is defined out of scope.";
+        throw RuntimeError(stream.str());
+    }
+    this->m_bindings[key] = share();
+    return self;
+}
+
 /*
 class Env:: final{
 public:
-Object* Env::update(const Str& key, const Nil& val){}
 Object* Env::update(const Str& key, const Symbol& val){}
 Object* Env::update(const Str& key, const String& val){}
 Object* Env::update(const Str& key, const Number& val){}
@@ -2163,139 +2322,6 @@ private:
 };
 */
 
-// -*-
-class Parser final{
-public:
-    explicit Parser() noexcept = default;
-    explicit Parser(const Str& src) noexcept;
-    explicit Parser(std::ifstream&& stream)noexcept;
-    Parser(const Parser&) = delete;
-    Parser& operator=(const Parser&) = delete;
-    Parser(Parser&& other) noexcept;
-    Parser& operator=(Parser&& other) noexcept;
-    ~Parser() = default;
-
-    Vec<Self> parse(void);
-
-private:
-    Str m_src;
-    i32 m_offset;
-    i32 m_row;
-    i32 m_col;
-
-    bool is_symbol_char(i32 c);
-    void skip_whitespace(void);
-    void skip_comment(void);
-    void advance(i32 idx=1);
-    i32 peek(i32 idx=0);
-    bool match(const Token& token, const Str& sym);
-    bool match(const Token& token, const Symbol& sym);
-    bool is_eof(void);
-    void expect(TokenKind kind);
-    void expect(const Str& sym);
-    Token next_token(void);
-    Self parse_number(void);
-    Self parse_symbol(void);
-    Self parse_string(void);
-    Self parse_list(void);
-};
-
-// -*-
-class NLisp final{
-public:
-    explicit NLisp() noexcept;
-    explicit NLisp(const NLisp& other) noexcept;
-    explicit NLisp(NLisp&& other) noexcept;
-    NLisp& operator=(const NLisp& other) noexcept;
-    NLisp& operator=(NLisp&& other) noexcept;
-    ~NLisp();
-
-    static Env prelude;
-    static Env globalEnv;
-
-    static void init_prelude(void);
-    static void init_global_env(void);
-
-    static void repl(void);
-    static void run(const fs::path& filepath);
-
-private:
-    Env m_runtime;
-
-public:
-    static Self cfun_integer(const Vec<Self>& argv);
-    static Self cfun_float(const Vec<Self>& argv);
-    static Self cfun_string(const Vec<Self>& argv);
-    static Self cfun_symbol(const Vec<Self>& argv);
-    static Self cfun_list(const Vec<Self>& argv);
-    static Self cfun_isInteger(const Vec<Self>& argv);
-    static Self cfun_isFloat(const Vec<Self>& argv);
-    static Self cfun_isNumber(const Vec<Self>& argv);
-    static Self cfun_isString(const Vec<Self>& argv);
-    static Self cfun_isSymbol(const Vec<Self>& argv);
-    static Self cfun_isList(const Vec<Self>& argv);
-    static Self cfun_isCallable(const Vec<Self>& argv);
-    static Self cfun_isBuiltin(const Vec<Self>& argv);
-    static Self cfun_isClosure(const Vec<Self>& argv);
-    static Self cfun_isFunction(const Vec<Self>& argv);
-    static Self cfun_isMacro(const Vec<Self>& argv);
-    static Self cfun_typeof(const Vec<Self>& argv);
-    static Self cfun_add(const Vec<Self>& argv);
-    static Self cfun_sub(const Vec<Self>& argv);
-    static Self cfun_mul(const Vec<Self>& argv);
-    static Self cfun_div(const Vec<Self>& argv);
-    static Self cfun_mod(const Vec<Self>& argv);
-    static Self cfun_lt(const Vec<Self>& argv);
-    static Self cfun_le(const Vec<Self>& argv);
-    static Self cfun_gt(const Vec<Self>& argv);
-    static Self cfun_ge(const Vec<Self>& argv);
-    static Self cfun_eq(const Vec<Self>& argv);
-    static Self cfun_ne(const Vec<Self>& argv);
-    static Self cfun_cons(const Vec<Self>& argv);
-    static Self cfun_car(const Vec<Self>& argv);
-    static Self cfun_cdr(const Vec<Self>& argv);
-    static Self cfun_concat(const Vec<Self>& argv);
-    static Self cfun_len(const Vec<Self>& argv);
-    static Self cfun_get(const Vec<Self>& argv);
-    static Self cfun_set(const Vec<Self>& argv);
-    static Self cfun_format(const Vec<Self>& argv);
-    static Self cfun_print(const Vec<Self>& argv);
-    static Self cfun_eprint(const Vec<Self>& argv);
-    static Self cfun_println(const Vec<Self>& argv);
-    static Self cfun_eprinln(const Vec<Self>& argv);
-    static Self cfun_panic(const Vec<Self>& argv);
-    static Self cfun_input(const Vec<Self>& argv);
-    static Self cfun_min(const Vec<Self>& argv);
-    static Self cfun_max(const Vec<Self>& argv);
-    static Self cfun_map(const Vec<Self>& argv);
-    static Self cfun_filter(const Vec<Self>& argv);
-    static Self cfun_reduce(const Vec<Self>& argv);
-    static Self cfun_apply(const Vec<Self>& argv);
-    static Self cfun_zip(const Vec<Self>& argv);
-    static Self cfun_random(const Vec<Self>& argv);
-    static Self cfun_linspace(const Vec<Self>& argv);
-    static Self cfun_range(const Vec<Self>& argv);
-    static Self cfun_eval(const Vec<Self>& argv);
-    static Self cfun_help(const Vec<Self>& argv);
-    static Self cfun_macroexpand(const Vec<Self>& argv);
-    // static Self cfun_(const Vec<Self>& argv);
-
-    // -*-
-    static Self kfun_var(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_let(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_define(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_lambda(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_fun(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_macro(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_while(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_if(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_cond(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_progn(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_quasiquote(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_quote(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_unquote(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_unquote_splicing(NLisp nlisp, const Vec<Self>& argv);
-};
 
 // -*-
 Self Lambda::call(const Vec<Self>& argv){
