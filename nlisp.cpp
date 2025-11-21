@@ -2013,7 +2013,11 @@ Self share(void){
     return std::make_shared<Nil>();
 }
 
-Self share(i64 num);
+// -*-
+Self share(i64 num){
+    return std::make_shared<Number>(num);
+}
+
 Self share(f64 num);
 Self share(usize num);
 Self share(const Str& str, bool symbol=false);
