@@ -2181,14 +2181,14 @@ private:
     i32 peek(i32 idx=0);
     bool match(const Token& token, const Str& sym);
     bool match(const Token& token, const Symbol& sym);
-    bool is_eof(void);
+    bool is_eof(i32 idx=0);
     void expect(TokenKind kind, TokenKind expected);
     void expect(const Token& token, const Str& expected);
     Token next_token(void);
     Self parse_number(const Token& token);
     Self parse_symbol(const Token& token);
     Self parse_string(const Token& token);
-    Self parse_list(void);
+    //Self parse_list(void);
 };
 
 // -*-
@@ -2754,8 +2754,8 @@ bool Parser::match(const Token& token, const Symbol& sym){
 }
 
 // -*-
-bool Parser::is_eof(void){
-    return (this->m_offset >= this->m_src.length());
+bool Parser::is_eof(i32 idx){
+    return ((this->m_offset + idx) >= this->m_src.length());
 }
 
 // -*-
@@ -2828,13 +2828,13 @@ Token Parser::next_token(void){
         for(c=this->peek(); std::isdigit(c); this->advance()){
             text += static_cast<char>(c);
         }
-        if(this->is_eof()){
-            token.text = text;
-            token.kind = TokenKind::INT;
-            return token;
-        }
+        // if(this->is_eof()){
+        //     token.text = text;
+        //     token.kind = TokenKind::INT;
+        //     return token;
+        // }
         c = this->peek();
-        if(c == '.' && std::isdigit(this->peek(1))){
+        if(c == '.' && (!this->is_eof(1) && std::isdigit(this->peek(1)))){
             floating = true;
             text += '.';
             this->advance();
@@ -2842,11 +2842,11 @@ Token Parser::next_token(void){
                 text += static_cast<char>(this->peek());
                 this->advance();
             }
-        }else if(c == '.' && this->peek(1)=='e' && std::isdigit(this->peek(2))){
+        }else if(c == '.' && (!this->is_eof(1) && this->peek(1)=='e') && (!this->is_eof(2) && std::isdigit(this->peek(2)))){
             floating = true;
             text += ".e";
             this->advance(2);
-        }else if(c == '.' && this->peek(1)=='E' && std::isdigit(this->peek(2))){
+        }else if(c == '.' && (!this->is_eof(1) && this->peek(1)=='E') && (!this->is_eof(2) && std::isdigit(this->peek(2)))){
             floating = true;
             text += ".E";
             this->advance(2);
@@ -2855,7 +2855,7 @@ Token Parser::next_token(void){
         // -*-
         c = this->peek();
         if(text.find('e') != Str::npos || text.find('E') != Str::npos){
-            if((c=='+' || c=='-') && !std::isdigit(this->peek(1))){
+            if((c=='+' || c=='-') && !this->is_eof(1) && !std::isdigit(this->peek(1))){
                 std::stringstream stream;
                 text += static_cast<char>(c);
                 text += static_cast<char>(this->peek(1));
@@ -2887,8 +2887,24 @@ Token Parser::next_token(void){
         this->advance();
         c = this->peek();
         while(c != '"'){
+            if(c==EOF){
+                token.kind = TokenKind::Eof;
+                std::stringstream stream;
+                stream << "malformed string encountered at row " << token.row << " and ";
+                stream << "column " << token.col;
+                token.text = stream.str();
+                return token;
+            }
             if(c=='\\'){
                 c = this->peek();
+                if(c==EOF){
+                    token.kind = TokenKind::Eof;
+                    std::stringstream stream;
+                    stream << "malformed string encountered at row " << token.row << " and ";
+                    stream << "column " << token.col;
+                    token.text = stream.str();
+                    return token;
+                }
                 switch(c){
                 case 'n':
                     text += "\n"; break;
@@ -2989,6 +3005,7 @@ Self Parser::parse_string(const Token& token){
 }
 
 // -*-
+/*
 Self Parser::parse_list(void){
     Vec<Self> vec{};
     auto token = this->next_token();
@@ -3004,12 +3021,21 @@ Self Parser::parse_list(void){
             vec.push_back(std::move(this->parse_number(token)));
         }else if(token.kind==TokenKind::STRING){
             vec.push_back(std::move(this->parse_string(token)));
-        }else /*if(token.kind==TokenKind::IDENT || NLisp::is_keyword(token.text))*/ {
+        }else{ // if(token.kind==TokenKind::IDENT || NLisp::is_keyword(token.text))
             vec.push_back(std::move(this->parse_symbol(token)));
         }
         token = this->next_token();
     }
     return share(vec);
+}
+*/
+
+// -*-
+Vec<Self> Parser::parse(void){
+    Vec<Self> vec{};
+    auto tok = this->next_token();
+    while(tok.kind != TokenKind::Eof){}
+    return vec;
 }
 
 /*
@@ -3017,7 +3043,7 @@ Self Parser::parse_list(void){
 class Parser:: final{
 public:
 
-Vec<Self> Parser::parse(void);
+
 
 private:
     Str m_src;
