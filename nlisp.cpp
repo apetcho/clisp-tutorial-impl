@@ -2491,12 +2491,21 @@ Object* Env::update(const Str& key, const Macro& val){
     return self;
 }
 
+// -*-
+Object* Env::get(const Str& key) const{
+    auto self = this->find(key);
+    if(self == nullptr){
+        std::stringstream stream;
+        stream << "undefined symbol `" << key << "'.";
+        throw RuntimeError(stream.str());
+    }
+    return self;
+}
+
 /*
 class Env:: final{
 public:
-Object* Env::get(const Str& key) const{
-    return nullptr;
-}
+
 Object* Env::find(const Str& key) const{
     return nullptr;
 }
