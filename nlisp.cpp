@@ -2121,7 +2121,10 @@ inline Self share(String&& str){
 }
 
 // -*-
-inline Self share(List&& xs);
+inline Self share(List&& xs){
+    return std::make_shared<List>(std::move(xs));
+}
+
 inline Self share(Builtin&& builtin);
 inline Self share(Lambda&& lambda);
 inline Self share(Function&& function);
