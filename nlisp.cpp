@@ -2182,7 +2182,7 @@ private:
     bool match(const Token& token, const Symbol& sym);
     bool is_eof(void);
     void expect(TokenKind kind, TokenKind expected);
-    void expect(const Str& sym, const Str& expected);
+    void expect(const Token& token, const Str& expected);
     Token next_token(void);
     Self parse_number(void);
     Self parse_symbol(void);
@@ -2768,6 +2768,17 @@ void Parser::expect(TokenKind kind, TokenKind expected){
     }
 }
 
+// -*-
+void Parser::expect(const Token& token, const Str& expected){
+    if(token.text != expected){
+        std::stringstream stream;
+        stream << "invalid token found at row " << token.row << " and column ";
+        stream << token.col << ".\nExpected '" << expected << "' but got '";
+        stream << token.text << "'";
+        throw SyntaxError(stream.str());
+    }
+}
+
 /*
 // -*-
 class Parser:: final{
@@ -2782,8 +2793,6 @@ private:
     i32 m_row;
     i32 m_col;
 
-
-void Parser::expect(const Str& sym, const Str& expected);
 Token Parser::next_token(void);
 Self Parser::parse_number(void);
 Self Parser::parse_symbol(void);
