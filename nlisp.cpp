@@ -2105,7 +2105,12 @@ inline Self share(const Macro& macro){
     return std::make_shared<Macro>(macro);
 }
 
-inline Self share(Number&& num);
+// -*-
+inline Self share(Number&& num){
+    return std::make_shared<Number>(std::move(num));
+}
+
+// -*-
 inline Self share(Symbol&& sym);
 inline Self share(String&& str);
 inline Self share(List&& xs);
