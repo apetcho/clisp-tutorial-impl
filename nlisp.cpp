@@ -2155,7 +2155,7 @@ class Parser final{
 public:
     explicit Parser() noexcept = default;
     explicit Parser(const Str& src) noexcept;
-    explicit Parser(std::ifstream&& stream)noexcept;
+    explicit Parser(const fs::path& fpath)noexcept;
     Parser(const Parser&) = delete;
     Parser& operator=(const Parser&) = delete;
     Parser(Parser&& other) noexcept;
@@ -2166,10 +2166,12 @@ public:
 
 private:
     Str m_src;
+    fs::path m_path;
     i32 m_offset;
     i32 m_row;
     i32 m_col;
 
+    Str readfile(void);
     bool is_symbol_char(i32 c);
     void skip_whitespace(void);
     void skip_comment(void);
@@ -2634,14 +2636,30 @@ bool Env::contains(const Str& key) const{
 // --------------------------------------------------------------------
 // -*- Parser                                                       -*-
 // --------------------------------------------------------------------
+// -*-
+Parser::Parser(const Str& src) noexcept
+: m_src{src}
+, m_path{}
+, m_offset{0}
+, m_row{1}
+, m_col{0}
+{}
+
+/*
+const auto path = std::string(file_name);
+std::ifstream f(path, std::ios::in | std::ios::binary);
+const size_t size = std::filesystem::file_size(path);
+std::string src(size, '\0');
+f.read(src.data(), size);
+*/
 
 /*
 // -*-
 class Parser:: final{
 public:
 Parser::Parser() noexcept = default;
-Parser::Parser(const Str& src) noexcept;
-Parser::Parser(std::ifstream&& stream)noexcept;
+
+Parser::Parser(const fs::path& fpath)noexcept;
     Parser(const Parser&) = delete;
     Parser& operator=(const Parser&) = delete;
 Parser::Parser(Parser&& other) noexcept;
@@ -2652,10 +2670,12 @@ Vec<Self> Parser::parse(void);
 
 private:
     Str m_src;
+    fs::path m_path;
     i32 m_offset;
     i32 m_row;
     i32 m_col;
 
+Str Parser::readfile(void);
 bool Parser::is_symbol_char(i32 c);
 void Parser::skip_whitespace(void);
 void Parser::skip_comment(void);
