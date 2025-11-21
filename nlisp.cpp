@@ -2124,10 +2124,14 @@ void Env::add(const Str& key, const KFun& val){
     this->m_bindings[key] = share(key, val);
 }
 
+// -*-
+void Env::add(const Str& key, const Lambda& val){
+    this->m_bindings[key] = share(val);
+}
+
 /*
 class Env:: final{
 public:
-void Env::add(const Str& key, const Lambda& val){}
 void Env::add(const Str& key, const Function& val){}
 void Env::add(const Str& key, const Macro& val){}
 
