@@ -2645,6 +2645,17 @@ Parser::Parser(const Str& src) noexcept
 , m_col{0}
 {}
 
+// -*-
+Parser::Parser(const fs::path& fpath)noexcept
+: m_src{}
+, m_path{fpath}
+, m_offset{0}
+, m_row{1}
+, m_col{0}
+{
+    this->m_src = this->readfile();
+}
+
 /*
 const auto path = std::string(file_name);
 std::ifstream f(path, std::ios::in | std::ios::binary);
@@ -2659,7 +2670,7 @@ class Parser:: final{
 public:
 Parser::Parser() noexcept = default;
 
-Parser::Parser(const fs::path& fpath)noexcept;
+
     Parser(const Parser&) = delete;
     Parser& operator=(const Parser&) = delete;
 Parser::Parser(Parser&& other) noexcept;
