@@ -2029,10 +2029,15 @@ Env::Env() noexcept
 , m_parent{nullptr}
 {}
 
+// -*-
+Env::Env(const Env& env) noexcept
+: m_bindings{env.m_bindings}
+, m_parent{env.m_parent}
+{}
+
 /*
 class Env:: final{
 public:
-Env::Env(const Env& env) noexcept{}
 Env::Env(Env&& env) noexcept{}
 Env& Env::operator=(const Env& env) noexcept{}
 Env& Env::operator=(Env&& env) noexcept{}
