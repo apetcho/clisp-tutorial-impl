@@ -2041,7 +2041,11 @@ inline Self share(const Str& name, CFun cfun){
     return std::make_shared<Builtin>(name, cfun);
 }
 
-inline Self share(const Str& name, KFun kfun);
+// -*-
+inline Self share(const Str& name, KFun kfun){
+    return std::make_shared<KeywordFn>(name, kfun);
+}
+
 inline Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
 inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false);
 
