@@ -2184,10 +2184,10 @@ private:
     void expect(TokenKind kind, TokenKind expected);
     void expect(const Token& token, const Str& expected);
     Token next_token(void);
-    Self parse_number(void);
-    Self parse_symbol(void);
-    Self parse_string(void);
-    Self parse_list(void);
+    Self parse_number(const Token& token);
+    Self parse_symbol(const Token& token);
+    Self parse_string(const Token& token);
+    Self parse_list(const Token& token);
 };
 
 // -*-
@@ -2967,6 +2967,16 @@ Token Parser::next_token(void){
     }
 }
 
+// -*-
+Self Parser::parse_number(const Token& token){
+    if(token.kind==TokenKind::INT){
+        i64 num = std::stoll(token.text);
+        return share(num);
+    }
+    f64 num = std::stod(token.text);
+    return share(num);
+}
+
 /*
 // -*-
 class Parser:: final{
@@ -2982,10 +2992,9 @@ private:
     i32 m_col;
 
 
-Self Parser::parse_number(void){ return nullptr; }
-Self Parser::parse_symbol(void){ return nullptr; }
-Self Parser::parse_string(void){ return nullptr; }
-Self Parser::parse_list(void){ return nullptr; }
+Self Parser::parse_symbol(const Token& token){ return nullptr; }
+Self Parser::parse_string(const Token& token){ return nullptr; }
+Self Parser::parse_list(const Token& token){ return nullptr; }
 };
 */
 
