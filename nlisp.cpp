@@ -2706,7 +2706,9 @@ bool Parser::is_symbol_char(i32 c){
 // -*-
 void Parser::skip_whitespace(void){
     auto idx = this->m_offset;
-    while(std::isspace(this->m_src[idx]) && !this->is_eof()){}
+    while(std::isspace(this->m_src[idx]) && !this->is_eof()){
+        this->advance();
+    }
 }
 
 // -*-
@@ -2718,6 +2720,15 @@ void Parser::skip_comment(void){
 
 // -*-
 void Parser::advance(i32 idx){
+    for(i32 i=0; i < idx; i++){
+        auto c = this->m_src[this->m_offset+i];
+        if(c == '\n'){
+            this->m_row += 1;
+            this->m_col = 0;
+        }else{
+            this->m_col += 1;
+        }
+    }
     this->m_offset += idx;
 }
 
