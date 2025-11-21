@@ -221,7 +221,7 @@ public:
     Env* parent(void);
     Env* parent(void) const;
 
-    void add(const Str& key, const Nil& val);
+    void add(const Str& key, [[maybe_unused]] const Nil& val);
     void add(const Str& key, const Symbol& val);
     void add(const Str& key, const String& val);
     void add(const Str& key, const Number& val);
@@ -2020,6 +2020,26 @@ Self share(const Str& name, KFun kfun);
 Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
 Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false);
 
+Self share(const Number& num);
+Self share(const Symbol& sym);
+Self share(const String& str);
+Self share(const List& xs);
+Self share(const Builtin& builtin);
+Self share(const Lambda& lambda);
+Self share(const Function& function);
+Self share(const KeywordFn& kwfn);
+Self share(const Macro& macro);
+Self share(Number&& num);
+Self share(Symbol&& sym);
+Self share(String&& str);
+Self share(List&& xs);
+Self share(Builtin&& builtin);
+Self share(Lambda&& lambda);
+Self share(Function&& function);
+Self share(KeywordFn&& kwfn);
+Self share(Macro&& macro);
+
+
 // --------------------------------------------------------------------
 // -*- Env: the environment                                         -*-
 // --------------------------------------------------------------------
@@ -2069,12 +2089,17 @@ Env* Env::parent(void){ return this->m_parent; }
 
 // -*-
 Env* Env::parent(void) const{ return this->m_parent; }
+
+// -*-
+void Env::add(const Str& key, [[maybe_unused]] const Nil& val){
+    this->m_bindings[key] = share();
+}
+
+
 /*
 class Env:: final{
 public:
 
-void Env::add(const Str& key, const Nil& val){}
-void Env::add(const Str& key, const Symbol& val){}
 void Env::add(const Str& key, const String& val){}
 void Env::add(const Str& key, const Number& val){}
 void Env::add(const Str& key, const List& val){}
