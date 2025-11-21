@@ -2677,6 +2677,8 @@ Parser& Parser::operator=(Parser&& other) noexcept{
     return *this;
 }
 
+Parser::~Parser(){}
+
 /*
 const auto path = std::string(file_name);
 std::ifstream f(path, std::ios::in | std::ios::binary);
@@ -2695,7 +2697,7 @@ Parser::Parser() noexcept = default;
     Parser(const Parser&) = delete;
     Parser& operator=(const Parser&) = delete;
 
-Parser::~Parser();
+
 
 Vec<Self> Parser::parse(void);
 
