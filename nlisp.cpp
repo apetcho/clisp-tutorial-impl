@@ -2013,19 +2013,25 @@ Self share(void);
 Self share(i64 num);
 Self share(f64 num);
 Self share(usize num);
-Self share(const char* sym);
-Self share(const Str& str);
+Self share(const Str& str, bool symbol=false);
 Self share(const Vec<Self>& vec);
 Self share(const Str& name, CFun cfun);
 Self share(const Str& name, KFun kfun);
 Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
-Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
-Self share(const char* macro, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
+Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false);
+
+// --------------------------------------------------------------------
+// -*- Env: the environment                                         -*-
+// --------------------------------------------------------------------
+// -*-
+Env::Env() noexcept
+: m_bindings{}
+, m_parent{nullptr}
+{}
 
 /*
 class Env:: final{
 public:
-Env::Env() noexcept{}
 Env::Env(const Env& env) noexcept{}
 Env::Env(Env&& env) noexcept{}
 Env& Env::operator=(const Env& env) noexcept{}
@@ -2142,6 +2148,7 @@ public:
     static Self cfun_isClosure(const Vec<Self>& argv);
     static Self cfun_isFunction(const Vec<Self>& argv);
     static Self cfun_isMacro(const Vec<Self>& argv);
+    static Self cfun_typeof(const Vec<Self>& argv);
     static Self cfun_add(const Vec<Self>& argv);
     static Self cfun_sub(const Vec<Self>& argv);
     static Self cfun_mul(const Vec<Self>& argv);
@@ -2180,6 +2187,7 @@ public:
     static Self cfun_eval(const Vec<Self>& argv);
     static Self cfun_help(const Vec<Self>& argv);
     static Self cfun_macroexpand(const Vec<Self>& argv);
+    // static Self cfun_(const Vec<Self>& argv);
 
     // -*-
     static Self kfun_var(NLisp nlisp, const Vec<Self>& argv);
