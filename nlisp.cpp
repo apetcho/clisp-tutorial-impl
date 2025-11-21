@@ -2035,10 +2035,15 @@ Env::Env(const Env& env) noexcept
 , m_parent{env.m_parent}
 {}
 
+// -*-
+Env::Env(Env&& env) noexcept
+: m_bindings{std::move(env.m_bindings)}
+, m_parent{std::move(env.m_parent)}
+{}
+
 /*
 class Env:: final{
 public:
-Env::Env(Env&& env) noexcept{}
 Env& Env::operator=(const Env& env) noexcept{}
 Env& Env::operator=(Env&& env) noexcept{}
 Env::~Env(){}
