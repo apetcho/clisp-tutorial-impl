@@ -2715,6 +2715,11 @@ void Parser::skip_comment(void){
     }
 }
 
+// -*-
+void Parser::advance(i32 idx){
+    this->m_offset += idx;
+}
+
 /*
 // -*-
 class Parser:: final{
@@ -2731,7 +2736,7 @@ private:
 
 
 
-void Parser::advance(i32 idx=1);
+
 i32 Parser::peek(i32 idx=0);
 bool Parser::match(const Token& token, const Str& sym);
 bool Parser::match(const Token& token, const Symbol& sym);
