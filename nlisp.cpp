@@ -12,6 +12,7 @@
 #include<string>
 #include<memory>
 #include<vector>
+#include<cctype>
 #include<cmath>
 #include<map>
 
@@ -206,8 +207,6 @@ struct Token{
     Token(TokenKind kd, Str str, i32 r, i32 c)
     : kind{kd}, text{str}, row{r}, col{c}{}
 };
-
-// const char mlispSymbolChars[] = "~!@#$%^&*-_=+:/?<>";
 
 // -*-
 class Env final{
@@ -2163,6 +2162,7 @@ public:
     ~Parser();
 
     Vec<Self> parse(void);
+    static Str symbolChars;
 
 private:
     Str m_src;
@@ -2694,6 +2694,13 @@ Str Parser::readfile(void){
     return src;
 }
 
+// const char mlispSymbolChars[] = "~!@#$%^&*-_=+:/?<>";
+Str Parser::symbolChars = "~!@#$%^&*-_=+:/?<>";
+
+// -*-
+bool Parser::is_symbol_char(i32 c){
+    return std::isalnum(c) || (Parser::symbolChars.find(c) != Str::npos);
+}
 
 /*
 // -*-
@@ -2710,7 +2717,6 @@ private:
     i32 m_col;
 
 
-bool Parser::is_symbol_char(i32 c);
 void Parser::skip_whitespace(void);
 void Parser::skip_comment(void);
 void Parser::advance(i32 idx=1);
