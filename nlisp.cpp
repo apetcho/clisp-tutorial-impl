@@ -2050,10 +2050,17 @@ Env& Env::operator=(const Env& env) noexcept{
     return *this;
 }
 
+Env& Env::operator=(Env&& env) noexcept{
+    if(this != &env){
+        this->m_bindings = std::move(env.m_bindings);
+        this->m_parent = std::move(env.m_parent);
+    }
+    return *this;
+}
+
 /*
 class Env:: final{
 public:
-Env& Env::operator=(Env&& env) noexcept{}
 Env::~Env(){}
 Env* Env::parent(void){}
 Env* Env::parent(void) const{}
