@@ -2064,10 +2064,12 @@ Env::~Env(){
     this->m_bindings = {};
 }
 
+// -*-
+Env* Env::parent(void){ return this->m_parent; }
+
 /*
 class Env:: final{
 public:
-Env* Env::parent(void){}
 Env* Env::parent(void) const{}
 
 void Env::add(const Str& key, const Nil& val){}
