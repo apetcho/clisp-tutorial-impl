@@ -2095,6 +2095,10 @@ void Env::add(const Str& key, [[maybe_unused]] const Nil& val){
     this->m_bindings[key] = share();
 }
 
+// -*-
+void Env::add(const Str& key, const Symbol& val){
+    this->m_bindings[key] = share(val);
+}
 
 /*
 class Env:: final{
