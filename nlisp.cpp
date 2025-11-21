@@ -3034,25 +3034,127 @@ Self Parser::parse_list(void){
 Vec<Self> Parser::parse(void){
     Vec<Self> vec{};
     auto tok = this->next_token();
-    while(tok.kind != TokenKind::Eof){}
+    while(tok.kind != TokenKind::Eof){
+        if(tok.kind==TokenKind::INVALID){
+            throw SyntaxError(tok.text);
+        }else if(tok.kind==TokenKind::INT || tok.kind==TokenKind::FLOAT){
+            vec.push_back(std::move(this->parse_number(tok)));
+        }else if(tok.kind==TokenKind::STRING){
+            vec.push_back(std::move(this->parse_string(tok)));
+        }else{
+            vec.push_back(std::move(this->parse_symbol(tok)));
+        }
+    }
     return vec;
 }
 
+// --------------------------------------------------------------------
+// -*- Implementation of NLisp interpreter                          -*-
+// --------------------------------------------------------------------
+
 /*
-// -*-
-class Parser:: final{
+class NLisp final{
 public:
 
+NLisp::NLisp() noexcept{}
+NLisp::NLisp(const NLisp& other) noexcept{}
+NLisp::NLisp(NLisp&& other) noexcept{}
+NLisp& NLisp::operator=(const NLisp& other) noexcept{}
+NLisp& NLisp::operator=(NLisp&& other) noexcept{}
+NLisp::~NLisp(){}
 
+Env NLisp::prelude;
+Env NLisp::globalEnv;
+
+void NLisp::init_prelude(void){ return; }
+void NLisp::init_global_env(void){ return; }
+
+void NLisp::repl(void){ return; }
+void NLisp::run(const fs::path& filepath){ return; }
+
+bool NLisp::is_keyword(const Str& word){ return false; }
+Str NLisp::to_string(TokenKind kind){ return ""; }
+TokenKind NLisp::to_kind(const Str& tok){ return TokenKind::Eof; }
 
 private:
-    Str m_src;
-    fs::path m_path;
-    i32 m_offset;
-    i32 m_row;
-    i32 m_col;
+    Env m_runtime;
+
+public:
+Self NLisp::cfun_integer(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_float(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_string(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_symbol(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_list(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isInteger(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isFloat(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isNumber(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isString(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isSymbol(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isList(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isCallable(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isBuiltin(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isClosure(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isFunction(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_isMacro(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_typeof(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_add(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_sub(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_mul(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_div(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_mod(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_lt(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_le(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_gt(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_ge(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_eq(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_ne(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_cons(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_car(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_cdr(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_concat(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_len(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_get(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_set(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_format(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_print(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_eprint(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_println(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_eprinln(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_panic(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_input(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_min(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_max(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_map(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_filter(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_reduce(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_apply(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_zip(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_random(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_linspace(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_range(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_eval(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_help(const Vec<Self>& argv){ return nullptr; }
+Self NLisp::cfun_macroexpand(const Vec<Self>& argv){ return nullptr; }
+    // static Self cfun_(const Vec<Self>& argv);
+
+// -*-
+Self NLisp::kfun_var(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_let(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_define(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_lambda(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_fun(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_macro(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_while(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_if(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_cond(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_progn(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_quasiquote(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_quote(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_unquote(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_unquote_splicing(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
 
 };
+
 */
 
 // -*-
