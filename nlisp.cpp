@@ -2740,6 +2740,12 @@ i32 Parser::peek(i32 idx){
     return this->m_src[ptr];
 }
 
+// -*-
+bool Parser::match(const Token& token, const Str& sym){
+    return token.text == sym;
+}
+
+
 /*
 // -*-
 class Parser:: final{
@@ -2755,7 +2761,6 @@ private:
     i32 m_col;
 
 
-bool Parser::match(const Token& token, const Str& sym);
 bool Parser::match(const Token& token, const Symbol& sym);
 bool Parser::is_eof(void);
 void Parser::expect(TokenKind kind);
