@@ -2115,8 +2115,12 @@ inline Self share(Symbol&& sym){
     return std::make_shared<Symbol>(std::move(sym));
 }
 
+// -*-
+inline Self share(String&& str){
+    return std::make_shared<String>(std::move(str));
+}
 
-inline Self share(String&& str);
+// -*-
 inline Self share(List&& xs);
 inline Self share(Builtin&& builtin);
 inline Self share(Lambda&& lambda);
