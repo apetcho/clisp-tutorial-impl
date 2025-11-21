@@ -2679,25 +2679,26 @@ Parser& Parser::operator=(Parser&& other) noexcept{
 
 Parser::~Parser(){}
 
-/*
-const auto path = std::string(file_name);
-std::ifstream f(path, std::ios::in | std::ios::binary);
-const size_t size = std::filesystem::file_size(path);
-std::string src(size, '\0');
-f.read(src.data(), size);
-*/
+// -*-
+Str Parser::readfile(void){
+    if(!fs::exists(this->m_path)){
+        std::stringstream stream;
+        stream << "file `" << this->m_path << "' not found.";
+        throw Error(stream.str());
+    }
+    auto filename = this->m_path.string();
+    std::ifstream fin(filename, std::ios::in | std::ios::binary);
+    const auto size = fs::file_size(this->m_path);
+    std::string src(size, '\0');
+    fin.read(src.data(), size);
+    return src;
+}
+
 
 /*
 // -*-
 class Parser:: final{
 public:
-Parser::Parser() noexcept = default;
-
-
-    Parser(const Parser&) = delete;
-    Parser& operator=(const Parser&) = delete;
-
-
 
 Vec<Self> Parser::parse(void);
 
@@ -2708,7 +2709,7 @@ private:
     i32 m_row;
     i32 m_col;
 
-Str Parser::readfile(void);
+
 bool Parser::is_symbol_char(i32 c);
 void Parser::skip_whitespace(void);
 void Parser::skip_comment(void);
