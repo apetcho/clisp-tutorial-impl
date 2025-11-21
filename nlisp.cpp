@@ -2502,13 +2502,20 @@ Object* Env::get(const Str& key) const{
     return self;
 }
 
+// -*-
+Object* Env::find(const Str& key) const{
+    auto entry = this->m_bindings.find(key);
+    if(entry != this->m_bindings.end()){
+        return entry->second.get();
+    }else{
+        if(this->m_parent == nullptr){ return nullptr; }
+        return this->m_parent->get(key);
+    }
+}
+
 /*
 class Env:: final{
 public:
-
-Object* Env::find(const Str& key) const{
-    return nullptr;
-}
 bool Env::contains(const Str& key) const{
     return false;
 }
