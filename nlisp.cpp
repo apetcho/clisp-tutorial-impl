@@ -15,6 +15,7 @@
 #include<vector>
 #include<cctype>
 #include<cmath>
+#include<stack>
 #include<map>
 
 #define NLISP_KEYWORDS()                            \
@@ -2187,7 +2188,7 @@ private:
     Self parse_number(const Token& token);
     Self parse_symbol(const Token& token);
     Self parse_string(const Token& token);
-    Self parse_list(const Token& token);
+    Self parse_list(void);
 };
 
 // -*-
@@ -2987,6 +2988,30 @@ Self Parser::parse_string(const Token& token){
     return share(token.text);
 }
 
+// -*-
+Self Parser::parse_list(void){
+    Vec<Self> vec{};
+    auto token = this->next_token();
+    while(token.kind!=TokenKind::RParen){
+        if(token.kind==TokenKind::INVALID){
+            throw SyntaxError(token.text);
+        }
+        if(token.kind==TokenKind::LParen){
+            vec.push_back(std::move(this->parse_list()));
+        }else if(token.kind==TokenKind::INT){
+            vec.push_back(std::move(this->parse_number(token)));
+        }else if(token.kind==TokenKind::FLOAT){
+            vec.push_back(std::move(this->parse_number(token)));
+        }else if(token.kind==TokenKind::STRING){
+            vec.push_back(std::move(this->parse_string(token)));
+        }else /*if(token.kind==TokenKind::IDENT || NLisp::is_keyword(token.text))*/ {
+            vec.push_back(std::move(this->parse_symbol(token)));
+        }
+        token = this->next_token();
+    }
+    return share(vec);
+}
+
 /*
 // -*-
 class Parser:: final{
@@ -3001,7 +3026,6 @@ private:
     i32 m_row;
     i32 m_col;
 
-Self Parser::parse_list(const Token& token){ return nullptr; }
 };
 */
 
