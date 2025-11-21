@@ -2085,7 +2085,11 @@ inline Self share(const Builtin& builtin){
     return std::make_shared<Builtin>(builtin);
 }
 
-inline Self share(const Lambda& lambda);
+// -*-
+inline Self share(const Lambda& lambda){
+    return std::make_shared<Lambda>(lambda);
+}
+
 inline Self share(const Function& function);
 inline Self share(const KeywordFn& kwfn);
 inline Self share(const Macro& macro);
