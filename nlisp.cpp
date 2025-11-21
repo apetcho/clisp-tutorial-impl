@@ -2702,6 +2702,13 @@ bool Parser::is_symbol_char(i32 c){
     return std::isalnum(c) || (Parser::symbolChars.find(c) != Str::npos);
 }
 
+// -*-
+void Parser::skip_whitespace(void){
+    auto idx = this->m_offset;
+    while(std::isspace(this->m_src[idx]) && !this->is_eof()){}
+}
+
+
 /*
 // -*-
 class Parser:: final{
@@ -2717,7 +2724,6 @@ private:
     i32 m_col;
 
 
-void Parser::skip_whitespace(void);
 void Parser::skip_comment(void);
 void Parser::advance(i32 idx=1);
 i32 Parser::peek(i32 idx=0);
