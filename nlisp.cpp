@@ -2009,7 +2009,10 @@ i32 Macro::argc(void) const{ return this->m_params.size(); }
 
 
 // -*-
-Self share(void);
+Self share(void){
+    return std::make_shared<Nil>();
+}
+
 Self share(i64 num);
 Self share(f64 num);
 Self share(usize num);
@@ -2050,7 +2053,7 @@ public:
     Parser& operator=(const Parser&) = delete;
     Parser(Parser&& other) noexcept;
     Parser& operator=(Parser&& other) noexcept;
-    ~Parser() = default;
+    ~Parser();
 
     Vec<Self> parse(void);
 
@@ -2520,6 +2523,49 @@ bool Env::contains(const Str& key) const{
     }
     return false;
 }
+
+// --------------------------------------------------------------------
+// -*- Parser                                                       -*-
+// --------------------------------------------------------------------
+
+/*
+// -*-
+class Parser:: final{
+public:
+Parser::Parser() noexcept = default;
+Parser::Parser(const Str& src) noexcept;
+Parser::Parser(std::ifstream&& stream)noexcept;
+    Parser(const Parser&) = delete;
+    Parser& operator=(const Parser&) = delete;
+Parser::Parser(Parser&& other) noexcept;
+Parser::Parser& operator=(Parser&& other) noexcept;
+Parser::~Parser();
+
+Vec<Self> Parser::parse(void);
+
+private:
+    Str m_src;
+    i32 m_offset;
+    i32 m_row;
+    i32 m_col;
+
+bool Parser::is_symbol_char(i32 c);
+void Parser::skip_whitespace(void);
+void Parser::skip_comment(void);
+void Parser::advance(i32 idx=1);
+i32 Parser::peek(i32 idx=0);
+bool Parser::match(const Token& token, const Str& sym);
+bool Parser::match(const Token& token, const Symbol& sym);
+bool Parser::is_eof(void);
+void Parser::expect(TokenKind kind);
+void Parser::expect(const Str& sym);
+Token Parser::next_token(void);
+Self Parser::parse_number(void);
+Self Parser::parse_symbol(void);
+Self Parser::parse_string(void);
+Self Parser::parse_list(void);
+};
+*/
 
 // -*-
 Self Lambda::call(const Vec<Self>& argv){
