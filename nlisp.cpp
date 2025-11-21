@@ -2140,7 +2140,11 @@ inline Self share(Function&& function){
     return std::make_shared<Function>(std::move(function));
 }
 
-inline Self share(KeywordFn&& kwfn);
+// -*-
+inline Self share(KeywordFn&& kwfn){
+    return std::make_shared<KeywordFn>(std::move(kwfn));
+}
+
 inline Self share(Macro&& macro);
 
 // -*-
