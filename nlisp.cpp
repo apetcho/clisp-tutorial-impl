@@ -2513,19 +2513,13 @@ Object* Env::find(const Str& key) const{
     }
 }
 
-/*
-class Env:: final{
-public:
+// -*-
 bool Env::contains(const Str& key) const{
+    if(this->m_bindings.find(key) != this->m_bindings.end()){
+        return true;
+    }
     return false;
 }
-
-private:
-    Dict m_bindings;
-    Env* m_parent;
-};
-*/
-
 
 // -*-
 Self Lambda::call(const Vec<Self>& argv){
