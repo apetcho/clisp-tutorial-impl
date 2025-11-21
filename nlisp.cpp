@@ -2111,7 +2111,11 @@ inline Self share(Number&& num){
 }
 
 // -*-
-inline Self share(Symbol&& sym);
+inline Self share(Symbol&& sym){
+    return std::make_shared<Symbol>(std::move(sym));
+}
+
+
 inline Self share(String&& str);
 inline Self share(List&& xs);
 inline Self share(Builtin&& builtin);
