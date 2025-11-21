@@ -31,7 +31,7 @@
     NLISP_DEF(Quote, "quote")                       \
     NLISP_DEF(Quasiquote, "quasiquote")             \
     NLISP_DEF(Unquote, "unquote")                   \
-    NLISP_DEF(UnquoteSplicinge, "unquote-splicing")
+    NLISP_DEF(UnquoteSplicing, "unquote-splicing")
 
 
 #define NLISP_TOKENS()              \
@@ -39,7 +39,7 @@
     NLISP_DEF(Eof, "EOF")           \
     NLISP_DEF(LParen, "(")          \
     NLISP_DEF(RParen, ")")          \
-    NLISP_DEF(SYMBOL, "SYMBOL")     \
+    NLISP_DEF(IDENT, "IDENT")       \
     NLISP_DEF(INT, "INTEGER")       \
     NLISP_DEF(FLOAT, "FLOAT")       \
     NLISP_DEF(STRING, "STRING")     \
@@ -2211,6 +2211,7 @@ public:
 
     static bool is_keyword(const Str& word);
     static Str to_string(TokenKind kind);
+    static TokenKind to_kind(const Str& tok);
 
 private:
     Env m_runtime;
@@ -2779,6 +2780,193 @@ void Parser::expect(const Token& token, const Str& expected){
     }
 }
 
+// -*-
+Token Parser::next_token(void){
+    auto is_signed_number_fn = [](i32 c0, i32 c1) -> bool {
+        if((c0=='+' || c0=='-') || std::isdigit(c1)){
+            return true;
+        }
+        return false;
+    };
+    this->skip_whitespace();
+    auto c = this->peek();
+    Token token;
+    token.row = this->m_row;
+    token.col = this->m_col;
+    if(c==EOF || this->is_eof()){
+        token.kind = TokenKind::Eof;
+        token.text = "";    
+        return token;
+    }else if(!Parser::is_symbol_char(c)){
+        std::stringstream stream;
+        stream << "unexpected token symbol's character '" << c << "' found at ";
+        stream << "row " << this->m_row << " and column " << this->m_col;
+        token.text = stream.str();
+        token.kind = TokenKind::INVALID;
+        return token;
+    }else if(c==';'){
+        this->skip_comment();
+        return this->next_token();
+    } else if(c=='('){
+        Token token;
+        token.kind = TokenKind::LParen;
+        token.text = "(";
+        this->advance();
+        return token;
+    }else if(c==')'){
+        Token token;
+        token.kind = TokenKind::RParen;
+        token.text = ")";
+        this->advance();
+        return token;
+    }else if(is_signed_number_fn(c, this->peek(1)) || std::isdigit(c)){ // (|+|\-)[0-9]+[.]([0-9]*|[eE][+-][0-9]+)
+        Str text{};
+        text = this->peek();
+        this->advance();
+        bool floating = false;
+        for(c=this->peek(); std::isdigit(c); this->advance()){
+            text += static_cast<char>(c);
+        }
+        if(this->is_eof()){
+            token.text = text;
+            token.kind = TokenKind::INT;
+            return token;
+        }
+        c = this->peek();
+        if(c == '.' && std::isdigit(this->peek(1))){
+            floating = true;
+            text += '.';
+            this->advance();
+            while(std::isdigit(this->peek())){
+                text += static_cast<char>(this->peek());
+                this->advance();
+            }
+        }else if(c == '.' && this->peek(1)=='e' && std::isdigit(this->peek(2))){
+            floating = true;
+            text += ".e";
+            this->advance(2);
+        }else if(c == '.' && this->peek(1)=='E' && std::isdigit(this->peek(2))){
+            floating = true;
+            text += ".E";
+            this->advance(2);
+        }
+
+        // -*-
+        c = this->peek();
+        if(text.find('e') != Str::npos || text.find('E') != Str::npos){
+            if((c=='+' || c=='-') && !std::isdigit(this->peek(1))){
+                std::stringstream stream;
+                text += static_cast<char>(c);
+                text += static_cast<char>(this->peek(1));
+                stream << "invalid number token '" << text << "' found at ";
+                stream << "row " << token.row << " and column " << token.col;
+                text = stream.str();
+                token.kind = TokenKind::INVALID;
+                token.text = text;
+                return token;
+            }else{
+                text += static_cast<char>(c);
+                this->advance();
+                while(std::isdigit(this->peek())){
+                    text += static_cast<char>(this->peek());
+                    this->advance();
+                }
+            }
+        }
+        if(floating){
+            token.kind = TokenKind::FLOAT;
+            token.text = text;
+        }else{
+            token.kind = TokenKind::INT;
+            token.text = text;
+        }
+        return token;
+    }else if(c == '"'){ // "..."
+        Str text{};
+        this->advance();
+        c = this->peek();
+        while(c != '"'){
+            if(c=='\\'){
+                c = this->peek();
+                switch(c){
+                case 'n':
+                    text += "\n"; break;
+                case 't':
+                    text += "\t"; break;
+                case 'r':
+                    text += "\r"; break;
+                case 'f':
+                    text += "\f"; break;
+                case 'b':
+                    text += "\b"; break;
+                case '\\':
+                    text += "\\"; break;
+                default:{
+                        std::stringstream stream;
+                        stream << "invalid escape character '\\" << static_cast<char>(c) << "'";
+                        text = stream.str();
+                        token.text = text;
+                        token.kind = TokenKind::INVALID;
+                        return token;
+                    }//
+                }
+                this->advance(2);
+                c = this->peek();
+                continue;
+            }
+            text += static_cast<char>(c);
+            this->advance();
+            c = this->peek();
+        }
+        token.kind = TokenKind::STRING;
+        token.text = text;
+        return token;
+    }else{
+        if(c=='\''){
+            token.kind = TokenKind::Quote;
+            token.text = "'";
+            this->advance();
+            return token;
+        }else if(c == ','){
+            if(this->peek()=='@'){
+                token.kind = TokenKind::UnquoteSplicing;
+                token.text = ",@";
+                this->advance(2);
+                return token;
+            }else{
+                token.kind = TokenKind::Unquote;
+                token.text = ",";
+                this->advance();
+                return token;
+            }
+        }else if(c=='`'){
+            token.kind = TokenKind::Quasiquote;
+            token.text = "`";
+            this->advance();
+            return token;
+        }else{
+            Str text{};
+            text = static_cast<char>(c);
+            this->advance();
+            c = this->peek();
+            while(!std::isspace(c) || !this->is_eof()){
+                text += static_cast<char>(c);
+                this->advance();
+                c = this->peek();
+            }
+            if(NLisp::is_keyword(text)){
+                token.kind = NLisp::to_kind(text);
+                token.text = text;
+                return token;
+            }else{
+                token.kind = TokenKind::IDENT;
+                token.text = text;
+                return token;
+            }
+        }
+    }
+}
+
 /*
 // -*-
 class Parser:: final{
@@ -2793,11 +2981,11 @@ private:
     i32 m_row;
     i32 m_col;
 
-Token Parser::next_token(void);
-Self Parser::parse_number(void);
-Self Parser::parse_symbol(void);
-Self Parser::parse_string(void);
-Self Parser::parse_list(void);
+
+Self Parser::parse_number(void){ return nullptr; }
+Self Parser::parse_symbol(void){ return nullptr; }
+Self Parser::parse_string(void){ return nullptr; }
+Self Parser::parse_list(void){ return nullptr; }
 };
 */
 
