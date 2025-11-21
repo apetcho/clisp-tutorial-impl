@@ -2095,7 +2095,11 @@ inline Self share(const Function& function){
     return std::make_shared<Function>(function);
 }
 
-inline Self share(const KeywordFn& kwfn);
+// -*-
+inline Self share(const KeywordFn& kwfn){
+    return std::make_shared<KeywordFn>(kwfn);
+}
+
 inline Self share(const Macro& macro);
 inline Self share(Number&& num);
 inline Self share(Symbol&& sym);
