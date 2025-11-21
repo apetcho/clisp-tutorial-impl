@@ -2665,6 +2665,18 @@ Parser::Parser(Parser&& other) noexcept
 , m_col{std::move(other.m_col)}
 {}
 
+// -*-
+Parser& Parser::operator=(Parser&& other) noexcept{
+    if(this != &other){
+        this->m_src = std::move(other.m_src);
+        this->m_path = std::move(other.m_path);
+        this->m_offset = std::move(other.m_offset);
+        this->m_row = std::move(other.m_row);
+        this->m_col = std::move(other.m_col);
+    }
+    return *this;
+}
+
 /*
 const auto path = std::string(file_name);
 std::ifstream f(path, std::ios::in | std::ios::binary);
@@ -2682,7 +2694,7 @@ Parser::Parser() noexcept = default;
 
     Parser(const Parser&) = delete;
     Parser& operator=(const Parser&) = delete;
-Parser::Parser& operator=(Parser&& other) noexcept;
+
 Parser::~Parser();
 
 Vec<Self> Parser::parse(void);
