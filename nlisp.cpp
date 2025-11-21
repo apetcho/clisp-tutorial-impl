@@ -2009,46 +2009,51 @@ i32 Macro::argc(void) const{ return this->m_params.size(); }
 
 
 // -*-
-Self share(void){
+inline Self share(void){
     return std::make_shared<Nil>();
 }
 
 // -*-
-Self share(i64 num){
+inline Self share(i64 num){
     return std::make_shared<Number>(num);
 }
 
 // -*-
-Self share(f64 num){
+inline Self share(f64 num){
     return std::make_shared<Number>(num);
 }
 
-Self share(const Str& str, bool symbol=false);
-Self share(const Vec<Self>& vec);
-Self share(const Str& name, CFun cfun);
-Self share(const Str& name, KFun kfun);
-Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
-Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false);
+inline Self share(const Str& str, bool symbol=false){
+    if(symbol){
+        return std::make_shared<Symbol>(str);
+    }
+    return std::make_shared<String>(str);
+}
 
-Self share(const Number& num);
-Self share(const Symbol& sym);
-Self share(const String& str);
-Self share(const List& xs);
-Self share(const Builtin& builtin);
-Self share(const Lambda& lambda);
-Self share(const Function& function);
-Self share(const KeywordFn& kwfn);
-Self share(const Macro& macro);
-Self share(Number&& num);
-Self share(Symbol&& sym);
-Self share(String&& str);
-Self share(List&& xs);
-Self share(Builtin&& builtin);
-Self share(Lambda&& lambda);
-Self share(Function&& function);
-Self share(KeywordFn&& kwfn);
-Self share(Macro&& macro);
+inline Self share(const Vec<Self>& vec);
+inline Self share(const Str& name, CFun cfun);
+inline Self share(const Str& name, KFun kfun);
+inline Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
+inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false);
 
+inline Self share(const Number& num);
+inline Self share(const Symbol& sym);
+inline Self share(const String& str);
+inline Self share(const List& xs);
+inline Self share(const Builtin& builtin);
+inline Self share(const Lambda& lambda);
+inline Self share(const Function& function);
+inline Self share(const KeywordFn& kwfn);
+inline Self share(const Macro& macro);
+inline Self share(Number&& num);
+inline Self share(Symbol&& sym);
+inline Self share(String&& str);
+inline Self share(List&& xs);
+inline Self share(Builtin&& builtin);
+inline Self share(Lambda&& lambda);
+inline Self share(Function&& function);
+inline Self share(KeywordFn&& kwfn);
+inline Self share(Macro&& macro);
 
 // -*-
 class Parser final{
