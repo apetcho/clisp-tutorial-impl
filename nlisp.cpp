@@ -2058,10 +2058,15 @@ Env& Env::operator=(Env&& env) noexcept{
     return *this;
 }
 
+// -*-
+Env::~Env(){
+    if(this->m_parent){ this->m_parent = nullptr; }
+    this->m_bindings = {};
+}
+
 /*
 class Env:: final{
 public:
-Env::~Env(){}
 Env* Env::parent(void){}
 Env* Env::parent(void) const{}
 
