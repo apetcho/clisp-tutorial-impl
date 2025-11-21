@@ -2982,6 +2982,11 @@ Self Parser::parse_symbol(const Token& token){
     return share(token.text, true);
 }
 
+// -*-
+Self Parser::parse_string(const Token& token){
+    return share(token.text);
+}
+
 /*
 // -*-
 class Parser:: final{
@@ -2996,8 +3001,6 @@ private:
     i32 m_row;
     i32 m_col;
 
-
-Self Parser::parse_string(const Token& token){ return nullptr; }
 Self Parser::parse_list(const Token& token){ return nullptr; }
 };
 */
