@@ -2018,8 +2018,11 @@ Self share(i64 num){
     return std::make_shared<Number>(num);
 }
 
-Self share(f64 num);
-Self share(usize num);
+// -*-
+Self share(f64 num){
+    return std::make_shared<Number>(num);
+}
+
 Self share(const Str& str, bool symbol=false);
 Self share(const Vec<Self>& vec);
 Self share(const Str& name, CFun cfun);
