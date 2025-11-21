@@ -2051,7 +2051,14 @@ inline Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& e
     return std::make_shared<Lambda>(params, body, env);
 }
 
-inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false);
+// -*-
+inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false){
+    if(macro){
+        return std::make_shared<Macro>(name, params, body, env);
+    }
+
+    return std::make_shared<Function>(name, params, body, env);
+}
 
 inline Self share(const Number& num);
 inline Self share(const Symbol& sym);
