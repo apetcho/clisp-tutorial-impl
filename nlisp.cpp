@@ -2134,11 +2134,14 @@ void Env::add(const Str& key, const Function& val){
     this->m_bindings[key] = share(val);
 }
 
+// -*-
+void Env::add(const Str& key, const Macro& val){
+    this->m_bindings[key] = share(val);
+}
+
 /*
 class Env:: final{
 public:
-void Env::add(const Str& key, const Macro& val){}
-
 Object* Env::update(const Str& key, const Nil& val){}
 Object* Env::update(const Str& key, const Symbol& val){}
 Object* Env::update(const Str& key, const String& val){}
