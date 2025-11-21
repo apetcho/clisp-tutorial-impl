@@ -2023,6 +2023,7 @@ inline Self share(f64 num){
     return std::make_shared<Number>(num);
 }
 
+// -*-
 inline Self share(const Str& str, bool symbol=false){
     if(symbol){
         return std::make_shared<Symbol>(str);
@@ -2030,7 +2031,11 @@ inline Self share(const Str& str, bool symbol=false){
     return std::make_shared<String>(str);
 }
 
-inline Self share(const Vec<Self>& vec);
+// -*-
+inline Self share(const Vec<Self>& vec){
+    return std::make_shared<List>(vec);
+}
+
 inline Self share(const Str& name, CFun cfun);
 inline Self share(const Str& name, KFun kfun);
 inline Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
