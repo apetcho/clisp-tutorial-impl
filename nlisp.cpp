@@ -3,6 +3,7 @@
 #include<exception>
 #include<stdexcept>
 #include<cstdint>
+#include<cassert>
 #include<iostream>
 #include<iomanip>
 #include<sstream>
@@ -2720,6 +2721,14 @@ void Parser::advance(i32 idx){
     this->m_offset += idx;
 }
 
+// -*-
+i32 Parser::peek(i32 idx){
+    auto ptr = (this->m_offset + idx);
+    assert(ptr > 0);
+    if(ptr >= this->m_src.length()){ return EOF; }
+    return this->m_src[ptr];
+}
+
 /*
 // -*-
 class Parser:: final{
@@ -2735,9 +2744,6 @@ private:
     i32 m_col;
 
 
-
-
-i32 Parser::peek(i32 idx=0);
 bool Parser::match(const Token& token, const Str& sym);
 bool Parser::match(const Token& token, const Symbol& sym);
 bool Parser::is_eof(void);
