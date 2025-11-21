@@ -2067,10 +2067,11 @@ Env::~Env(){
 // -*-
 Env* Env::parent(void){ return this->m_parent; }
 
+// -*-
+Env* Env::parent(void) const{ return this->m_parent; }
 /*
 class Env:: final{
 public:
-Env* Env::parent(void) const{}
 
 void Env::add(const Str& key, const Nil& val){}
 void Env::add(const Str& key, const Symbol& val){}
