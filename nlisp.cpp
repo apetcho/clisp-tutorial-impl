@@ -3051,20 +3051,34 @@ Vec<Self> Parser::parse(void){
 // --------------------------------------------------------------------
 // -*- Implementation of NLisp interpreter                          -*-
 // --------------------------------------------------------------------
+Env NLisp::prelude{};
+Env NLisp::globalEnv{};
+
+// -*-
+NLisp::NLisp() noexcept
+: m_runtime{Env{}}
+{}
+
+// -*-
+NLisp::NLisp(const NLisp& other) noexcept
+: m_runtime{other.m_runtime}
+{}
+
+// -*-
+NLisp::NLisp(NLisp&& other) noexcept
+: m_runtime{std::move(other.m_runtime)}
+{}
 
 /*
 class NLisp final{
 public:
 
-NLisp::NLisp() noexcept{}
-NLisp::NLisp(const NLisp& other) noexcept{}
-NLisp::NLisp(NLisp&& other) noexcept{}
+
 NLisp& NLisp::operator=(const NLisp& other) noexcept{}
 NLisp& NLisp::operator=(NLisp&& other) noexcept{}
 NLisp::~NLisp(){}
 
-Env NLisp::prelude;
-Env NLisp::globalEnv;
+
 
 void NLisp::init_prelude(void){ return; }
 void NLisp::init_global_env(void){ return; }
