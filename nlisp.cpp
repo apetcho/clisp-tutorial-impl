@@ -3077,14 +3077,20 @@ NLisp& NLisp::operator=(const NLisp& other) noexcept{
     return *this;
 }
 
+// -*-
+NLisp& NLisp::operator=(NLisp&& other) noexcept{
+    if(this != &other){
+        this->m_runtime = std::move(other.m_runtime);
+    }
+    return *this;
+}
+
+// -*-
+NLisp::~NLisp(){}
+
 /*
 class NLisp final{
 public:
-
-NLisp& NLisp::operator=(NLisp&& other) noexcept{}
-NLisp::~NLisp(){}
-
-
 
 void NLisp::init_prelude(void){ return; }
 void NLisp::init_global_env(void){ return; }
