@@ -216,6 +216,7 @@ public:
     explicit Env() noexcept;
     explicit Env(const Env& env) noexcept;
     explicit Env(Env&& env) noexcept;
+    explicit Env(Env* parent) noexcept;
     Env& operator=(const Env& env) noexcept;
     Env& operator=(Env&& env) noexcept;
     ~Env();
@@ -2204,8 +2205,7 @@ public:
     static Env prelude;
     static Env globalEnv;
 
-    static void init_prelude(void);
-    static void init_global_env(void);
+    static void init_env(void);
 
     static void repl(void);
     static void run(const fs::path& filepath);
@@ -2335,6 +2335,11 @@ Env::~Env(){
     if(this->m_parent){ this->m_parent = nullptr; }
     this->m_bindings = {};
 }
+
+Env::Env(Env* parent) noexcept
+: m_bindings{}
+, m_parent{parent}
+{}
 
 // -*-
 Env* Env::parent(void){ return this->m_parent; }
@@ -3089,7 +3094,7 @@ NLisp& NLisp::operator=(NLisp&& other) noexcept{
 NLisp::~NLisp(){}
 
 // -*-
-void NLisp::init_prelude(void){
+void NLisp::init_env(void){
     //NLisp::prelude = Env();
     NLisp::prelude.add("pi", Number(3.141592653589793));
     // -*-
@@ -3163,15 +3168,18 @@ void NLisp::init_prelude(void){
     NLisp::prelude.add("eval", NLisp::cfun_eval);
     NLisp::prelude.add("help", NLisp::cfun_help);
     NLisp::prelude.add("macroexpand", NLisp::cfun_macroexpand);
+
+    NLisp::globalEnv = Env(&NLisp::prelude);
     return;
 }
+
 
 /*
 class NLisp final{
 public:
 
 
-void NLisp::init_global_env(void){ return; }
+
 
 void NLisp::repl(void){ return; }
 void NLisp::run(const fs::path& filepath){ return; }
