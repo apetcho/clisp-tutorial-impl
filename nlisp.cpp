@@ -2247,8 +2247,8 @@ public:
     static Self cfun_eq(const Vec<Self>& argv);
     static Self cfun_ne(const Vec<Self>& argv);
     static Self cfun_cons(const Vec<Self>& argv);
-    static Self cfun_car(const Vec<Self>& argv);
-    static Self cfun_cdr(const Vec<Self>& argv);
+    static Self cfun_head(const Vec<Self>& argv);
+    static Self cfun_tail(const Vec<Self>& argv);
     static Self cfun_concat(const Vec<Self>& argv);
     static Self cfun_len(const Vec<Self>& argv);
     static Self cfun_get(const Vec<Self>& argv);
@@ -2257,7 +2257,7 @@ public:
     static Self cfun_print(const Vec<Self>& argv);
     static Self cfun_eprint(const Vec<Self>& argv);
     static Self cfun_println(const Vec<Self>& argv);
-    static Self cfun_eprinln(const Vec<Self>& argv);
+    static Self cfun_eprintln(const Vec<Self>& argv);
     static Self cfun_panic(const Vec<Self>& argv);
     static Self cfun_input(const Vec<Self>& argv);
     static Self cfun_min(const Vec<Self>& argv);
@@ -2276,20 +2276,20 @@ public:
     // static Self cfun_(const Vec<Self>& argv);
 
     // -*-
-    static Self kfun_var(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_let(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_define(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_lambda(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_fun(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_macro(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_while(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_if(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_cond(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_progn(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_quasiquote(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_quote(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_unquote(NLisp nlisp, const Vec<Self>& argv);
-    static Self kfun_unquote_splicing(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_var(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_let(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_define(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_lambda(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_fun(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_macro(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_while(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_if(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_cond(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_progn(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_quasiquote(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_quote(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_unquote(NLisp& nlisp, const Vec<Self>& argv);
+    static Self kfun_unquote_splicing(NLisp& nlisp, const Vec<Self>& argv);
 };
 
 // --------------------------------------------------------------------
@@ -3088,11 +3088,89 @@ NLisp& NLisp::operator=(NLisp&& other) noexcept{
 // -*-
 NLisp::~NLisp(){}
 
+// -*-
+void NLisp::init_prelude(void){
+    //NLisp::prelude = Env();
+    NLisp::prelude.add("pi", Number(3.141592653589793));
+    // -*-
+    NLisp::prelude.add("var", NLisp::kfun_var);
+    NLisp::prelude.add("let", NLisp::kfun_let);
+    NLisp::prelude.add("define", NLisp::kfun_define);
+    NLisp::prelude.add("lambda", NLisp::kfun_lambda);
+    NLisp::prelude.add("fun", NLisp::kfun_fun);
+    NLisp::prelude.add("macro", NLisp::kfun_macro);
+    NLisp::prelude.add("while", NLisp::kfun_while);
+    NLisp::prelude.add("if", NLisp::kfun_if);
+    NLisp::prelude.add("cond", NLisp::kfun_cond);
+    NLisp::prelude.add("progn", NLisp::kfun_progn);
+    NLisp::prelude.add("quasiquote", NLisp::kfun_quasiquote);
+    NLisp::prelude.add("quote", NLisp::kfun_quote);
+    NLisp::prelude.add("unquote", NLisp::kfun_unquote);
+    NLisp::prelude.add("unquote-splicing", NLisp::kfun_unquote_splicing);
+    // -*-
+    NLisp::prelude.add("integer", NLisp::cfun_integer);
+    NLisp::prelude.add("float", NLisp::cfun_float);
+    NLisp::prelude.add("string", NLisp::cfun_string);
+    NLisp::prelude.add("symbol", NLisp::cfun_symbol);
+    NLisp::prelude.add("list", NLisp::cfun_list);
+    NLisp::prelude.add("integer?", NLisp::cfun_isInteger);
+    NLisp::prelude.add("float?", NLisp::cfun_isFloat);
+    NLisp::prelude.add("number?", NLisp::cfun_isNumber);
+    NLisp::prelude.add("string?", NLisp::cfun_isString);
+    NLisp::prelude.add("symbol?", NLisp::cfun_isSymbol);
+    NLisp::prelude.add("list?", NLisp::cfun_isList);
+    NLisp::prelude.add("callable?", NLisp::cfun_isCallable);
+    NLisp::prelude.add("builtin?", NLisp::cfun_isBuiltin);
+    NLisp::prelude.add("closure?", NLisp::cfun_isClosure);
+    NLisp::prelude.add("function?", NLisp::cfun_isFunction);
+    NLisp::prelude.add("macro?", NLisp::cfun_isMacro);
+    NLisp::prelude.add("typeof", NLisp::cfun_typeof);
+    NLisp::prelude.add("+", NLisp::cfun_add);
+    NLisp::prelude.add("-", NLisp::cfun_sub);
+    NLisp::prelude.add("*", NLisp::cfun_mul);
+    NLisp::prelude.add("/", NLisp::cfun_div);
+    NLisp::prelude.add("%", NLisp::cfun_mod);
+    NLisp::prelude.add("<", NLisp::cfun_lt);
+    NLisp::prelude.add("<=", NLisp::cfun_le);
+    NLisp::prelude.add(">", NLisp::cfun_gt);
+    NLisp::prelude.add(">=", NLisp::cfun_ge);
+    NLisp::prelude.add("=", NLisp::cfun_eq);
+    NLisp::prelude.add("!=", NLisp::cfun_ne);
+    NLisp::prelude.add("cons", NLisp::cfun_cons);
+    NLisp::prelude.add("head", NLisp::cfun_head);
+    NLisp::prelude.add("tail", NLisp::cfun_tail);
+    NLisp::prelude.add("concat", NLisp::cfun_concat);
+    NLisp::prelude.add("len", NLisp::cfun_len);
+    NLisp::prelude.add("get", NLisp::cfun_get);
+    NLisp::prelude.add("set", NLisp::cfun_set);
+    NLisp::prelude.add("format", NLisp::cfun_format);
+    NLisp::prelude.add("print", NLisp::cfun_print);
+    NLisp::prelude.add("eprint", NLisp::cfun_eprint);
+    NLisp::prelude.add("println", NLisp::cfun_println);
+    NLisp::prelude.add("eprintln", NLisp::cfun_eprintln);
+    NLisp::prelude.add("panic", NLisp::cfun_panic);
+    NLisp::prelude.add("input", NLisp::cfun_input);
+    NLisp::prelude.add("min", NLisp::cfun_min);
+    NLisp::prelude.add("max", NLisp::cfun_max);
+    NLisp::prelude.add("map", NLisp::cfun_map);
+    NLisp::prelude.add("filter", NLisp::cfun_filter);
+    NLisp::prelude.add("reduce", NLisp::cfun_reduce);
+    NLisp::prelude.add("apply", NLisp::cfun_apply);
+    NLisp::prelude.add("zip", NLisp::cfun_zip);
+    NLisp::prelude.add("random", NLisp::cfun_random);
+    NLisp::prelude.add("linspace", NLisp::cfun_linspace);
+    NLisp::prelude.add("range", NLisp::cfun_range);
+    NLisp::prelude.add("eval", NLisp::cfun_eval);
+    NLisp::prelude.add("help", NLisp::cfun_help);
+    NLisp::prelude.add("macroexpand", NLisp::cfun_macroexpand);
+    return;
+}
+
 /*
 class NLisp final{
 public:
 
-void NLisp::init_prelude(void){ return; }
+
 void NLisp::init_global_env(void){ return; }
 
 void NLisp::repl(void){ return; }
@@ -3164,20 +3242,20 @@ Self NLisp::cfun_macroexpand(const Vec<Self>& argv){ return nullptr; }
     // static Self cfun_(const Vec<Self>& argv);
 
 // -*-
-Self NLisp::kfun_var(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_let(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_define(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_lambda(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_fun(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_macro(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_while(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_if(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_cond(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_progn(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_quasiquote(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_quote(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_unquote(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
-Self NLisp::kfun_unquote_splicing(NLisp nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_var(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_let(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_define(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_lambda(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_fun(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_macro(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_while(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_if(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_cond(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_progn(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_quasiquote(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_quote(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_unquote(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
+Self NLisp::kfun_unquote_splicing(NLisp& nlisp, const Vec<Self>& argv){ return nullptr; }
 
 };
 
