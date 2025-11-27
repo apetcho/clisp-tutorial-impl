@@ -3069,12 +3069,18 @@ NLisp::NLisp(NLisp&& other) noexcept
 : m_runtime{std::move(other.m_runtime)}
 {}
 
+// -*-
+NLisp& NLisp::operator=(const NLisp& other) noexcept{
+    if(this != &other){
+        this->m_runtime = other.m_runtime;
+    }
+    return *this;
+}
+
 /*
 class NLisp final{
 public:
 
-
-NLisp& NLisp::operator=(const NLisp& other) noexcept{}
 NLisp& NLisp::operator=(NLisp&& other) noexcept{}
 NLisp::~NLisp(){}
 
