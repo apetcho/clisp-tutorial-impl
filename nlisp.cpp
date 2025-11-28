@@ -2252,6 +2252,7 @@ public:
     static Env prelude;
     static Env globalEnv;
     static std::map<TokenKind, Str> keywords;
+    static std::map<TokenKind, Str> reservedTokens;
 
     static void init_env(void);
 
@@ -3066,9 +3067,16 @@ Vec<Self> Parser::parse(void){
 // --------------------------------------------------------------------
 Env NLisp::prelude{};
 Env NLisp::globalEnv{};
+
 std::map<TokenKind, Str> NLisp::keywords = {
 #define NLISP_DEF(tok, name) {TokenKind::tok, name},
     NLISP_KEYWORDS()
+#undef NLISP_DEF
+};
+
+std::map<TokenKind, Str> NLisp::reservedTokens = {
+#define NLISP_DEF(tok, name) {TokenKind::tok, name},
+    NLISP_TOKENS()
 #undef NLISP_DEF
 };
 
@@ -3267,12 +3275,31 @@ bool NLisp::is_keyword(const Str& word){
 
 // -*-
 Str NLisp::to_string(TokenKind kind){
-    //! @todo
-    return "";
+    auto none = (
+        kind==TokenKind::Eof ||
+        kind==TokenKind::INT ||
+        kind==TokenKind::FLOAT ||
+        kind==TokenKind::STRING
+    );
+    if(kind==TokenKind::INVALID){
+        throw Error("invalid token found.");
+    }else if(none){
+        return "";
+    }
+    Str ans{};
+    for(const auto& [key, val]: NLisp::reservedTokens){
+        if(key == kind){
+            ans = val;
+            break;
+        }
+    }
+    return ans;
 }
+
+// -*-
 TokenKind NLisp::to_kind(const Str& tok){
-    //! @todo
-    return TokenKind::Eof;
+    TokenKind kind;
+    return kind;
 }
 Str NLisp::input(void){
     //! @todo
