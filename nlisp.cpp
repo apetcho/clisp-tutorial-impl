@@ -2223,7 +2223,6 @@ private:
     i32 m_row;
     i32 m_col;
 
-    Str readfile(void);
     bool is_symbol_char(i32 c);
     void skip_whitespace(void);
     void skip_comment(void);
@@ -2238,7 +2237,6 @@ private:
     Self parse_number(const Token& token);
     Self parse_symbol(const Token& token);
     Self parse_string(const Token& token);
-    //Self parse_list(void);
 };
 
 // -*-
@@ -2258,7 +2256,7 @@ public:
 
     static void repl(NLisp& nlisp);
     static void run(NLisp& nlisp, const fs::path& filepath);
-
+    static Str readfile(const fs::path& filepath);
     static bool is_keyword(const Str& word);
     static Str to_string(TokenKind kind);
     static TokenKind to_kind(const Str& tok);
@@ -2715,7 +2713,8 @@ Parser::Parser(const fs::path& fpath)noexcept
 , m_row{1}
 , m_col{0}
 {
-    this->m_src = this->readfile();
+    // this->m_src = this->readfile();
+    this->m_src = NLisp::readfile(this->m_path);
 }
 
 // -*-
@@ -2740,21 +2739,6 @@ Parser& Parser::operator=(Parser&& other) noexcept{
 }
 
 Parser::~Parser(){}
-
-// -*-
-Str Parser::readfile(void){
-    if(!fs::exists(this->m_path)){
-        std::stringstream stream;
-        stream << "file `" << this->m_path << "' not found.";
-        throw Error(stream.str());
-    }
-    auto filename = this->m_path.string();
-    std::ifstream fin(filename, std::ios::in | std::ios::binary);
-    const auto size = fs::file_size(this->m_path);
-    std::string src(size, '\0');
-    fin.read(src.data(), size);
-    return src;
-}
 
 // const char mlispSymbolChars[] = "~!@#$%^&*-_=+:/?<>";
 Str Parser::symbolChars = "~!@#$%^&*-_=+:/?<>";
@@ -2886,11 +2870,6 @@ Token Parser::next_token(void){
         for(c=this->peek(); std::isdigit(c); this->advance()){
             text += static_cast<char>(c);
         }
-        // if(this->is_eof()){
-        //     token.text = text;
-        //     token.kind = TokenKind::INT;
-        //     return token;
-        // }
         c = this->peek();
         if(c == '.' && (!this->is_eof(1) && std::isdigit(this->peek(1)))){
             floating = true;
@@ -3061,32 +3040,6 @@ Self Parser::parse_symbol(const Token& token){
 Self Parser::parse_string(const Token& token){
     return share(token.text);
 }
-
-// -*-
-/*
-Self Parser::parse_list(void){
-    Vec<Self> vec{};
-    auto token = this->next_token();
-    while(token.kind!=TokenKind::RParen){
-        if(token.kind==TokenKind::INVALID){
-            throw SyntaxError(token.text);
-        }
-        if(token.kind==TokenKind::LParen){
-            vec.push_back(std::move(this->parse_list()));
-        }else if(token.kind==TokenKind::INT){
-            vec.push_back(std::move(this->parse_number(token)));
-        }else if(token.kind==TokenKind::FLOAT){
-            vec.push_back(std::move(this->parse_number(token)));
-        }else if(token.kind==TokenKind::STRING){
-            vec.push_back(std::move(this->parse_string(token)));
-        }else{ // if(token.kind==TokenKind::IDENT || NLisp::is_keyword(token.text))
-            vec.push_back(std::move(this->parse_symbol(token)));
-        }
-        token = this->next_token();
-    }
-    return share(vec);
-}
-*/
 
 // -*-
 Vec<Self> Parser::parse(void){
@@ -3260,9 +3213,30 @@ void NLisp::repl(NLisp& nlisp){
 
 // -*-
 void NLisp::run(NLisp& nlisp, const fs::path& filepath){
-    //! @todo
+    if(!fs::exists(filepath)){
+        std::cerr << "file \"" << filepath << "\" not found." << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
+    // auto src = NLisp::readfile;
     return;
 }
+
+// -*-
+Str NLisp::readfile(const fs::path& filepath){
+    if(!fs::exists(filepath)){
+        std::stringstream stream;
+        stream << "file `" << filepath << "' not found.";
+        throw Error(stream.str());
+    }
+    auto filename = filepath.string();
+    std::ifstream fin(filename, std::ios::in | std::ios::binary);
+    const auto size = fs::file_size(filepath);
+    std::string src(size, '\0');
+    fin.read(src.data(), size);
+    fin.close();
+    return src;
+}
+
 bool NLisp::is_keyword(const Str& word){
     //! @todo
     return false;
