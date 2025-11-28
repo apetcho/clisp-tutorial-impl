@@ -3310,13 +3310,48 @@ TokenKind NLisp::to_kind(const Str& tok){
 
 // -*-
 Str NLisp::input(void){
-    //! @todo
-    return "";
+    std::stack<char> parens{};
+    char c{};
+    std::cin >> c;
+    Str src{};
+    Str indent(4, ' ');
+    if(c=='('){
+        parens.push(c);
+        std::cin.unget();
+        bool first = true;
+        while(!parens.empty()){
+            if(first){
+                parens.pop();
+                first = false;
+            }
+            Str line{};
+            std::getline(std::cin >> std::ws, line);
+            src += line + "\n";
+            for(int i=0; i < line.length(); i++){
+                c = line[i];
+                if(c == ')'){ parens.pop(); }
+                else if(c=='('){ parens.push(c); }
+            }
+            auto level = parens.size();
+            if(level != 0){
+                for(int k=0; k < level; k++){
+                    std::cout << indent;
+                }
+            }
+        }
+    }else{
+        std::cin.unget();
+        std::getline(std::cin >> std::ws, src);
+    }
+    return src;
 }
+
+// -*-
 void NLisp::eval_args(Vec<Self>& argv){
     //! @todo
     return;
 }
+
 Self NLisp::eval(const Vec<Self>& argv){
     //! @todo
     return nullptr;
