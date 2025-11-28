@@ -3205,7 +3205,7 @@ void NLisp::repl(NLisp& nlisp){
         }catch(std::exception* err){
             std::cerr << err->what() << std::endl;
         }catch(...){
-            std::cerr << "unknown error occured" << std::endl;
+            std::cerr << "unknown error occurred." << std::endl;
         }
     }
     return;
@@ -3217,7 +3217,20 @@ void NLisp::run(NLisp& nlisp, const fs::path& filepath){
         std::cerr << "file \"" << filepath << "\" not found." << std::endl;
         std::exit(EXIT_FAILURE);
     }
-    // auto src = NLisp::readfile;
+    try{
+        Parser parser(filepath);
+        auto vec = parser.parse();
+        [[maybe_unused]] auto result = nlisp.eval(vec);
+    }catch(const Error& err){
+        std::cerr << err.describe() << std::endl;
+        std::terminate();
+    }catch(std::exception* err){
+        std::cerr << err->what() << std::endl;
+        std::terminate();
+    }catch(...){
+        std::cerr << "unknown error occurred." << std::endl;
+        std::terminate();
+    }
     return;
 }
 
