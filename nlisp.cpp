@@ -110,6 +110,7 @@ public:
 
     const char* what(void) const noexcept override;
     virtual Str describe(void) noexcept;
+    virtual Str describe(void) const noexcept;
 
 protected:
     Self m_reason;
@@ -127,7 +128,7 @@ public:
     NotImplementedError& operator=(const NotImplementedError& other) noexcept;
     NotImplementedError& operator=(NotImplementedError&& other) noexcept;
     Str describe(void) noexcept override;
-
+    Str describe(void) const noexcept override;
 };
 
 // -*-
@@ -144,6 +145,7 @@ public:
     ValueError& operator=(ValueError&& other) noexcept;
 
     Str describe(void) noexcept override;
+    Str describe(void) const noexcept override;
 };
 
 class TypeError : public Error{
@@ -159,6 +161,7 @@ public:
     TypeError& operator=(TypeError&& other) noexcept;
 
     Str describe(void) noexcept override;
+    Str describe(void) const noexcept override;
 };
 
 // -*-
@@ -175,6 +178,7 @@ public:
     SyntaxError& operator=(SyntaxError&& other) noexcept;
 
     Str describe(void) noexcept override;
+    Str describe(void) const noexcept override;
 };
 
 // -*-
@@ -191,6 +195,7 @@ public:
     RuntimeError& operator=(RuntimeError&& other) noexcept;
 
     Str describe(void) noexcept override;
+    Str describe(void) const noexcept override;
 };
 
 enum class TokenKind{
@@ -657,6 +662,12 @@ Str Error::describe(void) noexcept{
     return stream.str();
 }
 
+Str Error::describe(void) const noexcept{
+    std::stringstream stream;
+    stream << "Error: " << this->m_msg;
+    return stream.str();
+}
+
 // -*-
 NotImplementedError::NotImplementedError(const Str& msg) noexcept
 : Error(msg)
@@ -693,6 +704,13 @@ NotImplementedError& NotImplementedError::operator=(NotImplementedError&& other)
 
 // -*-
 Str NotImplementedError::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "NotImplementedError: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
+Str NotImplementedError::describe(void) const noexcept{
     std::stringstream stream;
     stream << "NotImplementedError: " << this->m_msg;
     return stream.str();
@@ -749,6 +767,14 @@ Str ValueError::describe(void) noexcept{
 }
 
 // -*-
+Str ValueError::describe(void) const noexcept{
+    std::stringstream stream;
+    stream << "ValueError: " << this->m_msg;
+    return stream.str();
+}
+
+
+// -*-
 TypeError::TypeError(const Self& self) noexcept
 : Error(self)
 {}
@@ -796,6 +822,14 @@ Str TypeError::describe(void) noexcept{
     stream << "TypeError: " << this->m_msg;
     return stream.str();
 }
+
+// -*-
+Str TypeError::describe(void) const noexcept{
+    std::stringstream stream;
+    stream << "TypeError: " << this->m_msg;
+    return stream.str();
+}
+
 
 // -*-
 SyntaxError::SyntaxError(const Self& self) noexcept
@@ -848,6 +882,13 @@ Str SyntaxError::describe(void) noexcept{
 }
 
 // -*-
+Str SyntaxError::describe(void) const noexcept{
+    std::stringstream stream;
+    stream << "SyntaxError: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
 RuntimeError::RuntimeError(const Self& self) noexcept
 : Error(self)
 {}
@@ -892,6 +933,13 @@ RuntimeError& RuntimeError::operator=(RuntimeError&& other) noexcept{
 
 // -*-
 Str RuntimeError::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "RuntimeError: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
+Str RuntimeError::describe(void) const noexcept{
     std::stringstream stream;
     stream << "RuntimeError: " << this->m_msg;
     return stream.str();
@@ -2208,8 +2256,8 @@ public:
 
     static void init_env(void);
 
-    static void repl(void);
-    static void run(const fs::path& filepath);
+    static void repl(NLisp& nlisp);
+    static void run(NLisp& nlisp, const fs::path& filepath);
 
     static bool is_keyword(const Str& word);
     static Str to_string(TokenKind kind);
@@ -2217,7 +2265,7 @@ public:
 
 private:
     Env m_runtime;
-    static Str input(void);
+    Str input(void);
     void eval_args(Vec<Self>& argv);
     Self eval(const Vec<Self>& argv);
 
@@ -3180,11 +3228,38 @@ void NLisp::init_env(void){
 }
 
 // -*-
-void NLisp::repl(void){
-    //! @todo
+void NLisp::repl(NLisp& nlisp){
+    static i32 id = 0;
+    auto promptfn = [](i32 idx){
+        std::cout << "\x1b[92mnlisp:\x1b[94m" << idx << "\x1b[0m>> ";
+    };
+
+    while(true){
+        promptfn(++id);
+        try{
+            auto src = nlisp.input();
+            if(src==":q" || src==":quit"){
+                break;
+            }
+            //! @todo: also intercept shell commands like 'ls', 'cd', ...
+            //! @todo: add the command ":diary filename"
+            Parser parser(src);
+            auto vec = parser.parse();
+            auto result = nlisp.eval(vec);
+            std::cout << result->str() << std::endl;
+        }catch(const Error& err){
+            std::cerr << err.describe() << std::endl;
+        }catch(std::exception* err){
+            std::cerr << err->what() << std::endl;
+        }catch(...){
+            std::cerr << "unknown error occured" << std::endl;
+        }
+    }
     return;
 }
-void NLisp::run(const fs::path& filepath){
+
+// -*-
+void NLisp::run(NLisp& nlisp, const fs::path& filepath){
     //! @todo
     return;
 }
