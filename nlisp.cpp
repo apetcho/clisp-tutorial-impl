@@ -3298,9 +3298,17 @@ Str NLisp::to_string(TokenKind kind){
 
 // -*-
 TokenKind NLisp::to_kind(const Str& tok){
-    TokenKind kind;
+    TokenKind kind = TokenKind::INVALID;
+    for(const auto& [key, val]: NLisp::reservedTokens){
+        if(val==tok){
+            kind = key;
+            break;
+        }
+    }
     return kind;
 }
+
+// -*-
 Str NLisp::input(void){
     //! @todo
     return "";
