@@ -2251,6 +2251,7 @@ public:
 
     static Env prelude;
     static Env globalEnv;
+    static std::map<TokenKind, Str> keywords;
 
     static void init_env(void);
 
@@ -2261,11 +2262,12 @@ public:
     static Str to_string(TokenKind kind);
     static TokenKind to_kind(const Str& tok);
 
+    Self eval(const Vec<Self>& argv);
+
 private:
     Env m_runtime;
     Str input(void);
     void eval_args(Vec<Self>& argv);
-    Self eval(const Vec<Self>& argv);
 
 public:
     static Self cfun_integer(const Vec<Self>& argv);
@@ -3064,6 +3066,11 @@ Vec<Self> Parser::parse(void){
 // --------------------------------------------------------------------
 Env NLisp::prelude{};
 Env NLisp::globalEnv{};
+std::map<TokenKind, Str> NLisp::keywords = {
+#define NLISP_DEF(tok, name) {TokenKind::tok, name},
+    NLISP_KEYWORDS()
+#undef NLISP_DEF
+};
 
 // -*-
 NLisp::NLisp() noexcept
@@ -3250,10 +3257,15 @@ Str NLisp::readfile(const fs::path& filepath){
     return src;
 }
 
+// -*-
 bool NLisp::is_keyword(const Str& word){
-    //! @todo
+    for(const auto& [_, key]: NLisp::keywords){
+        if(key==word){ return true; }
+    }
     return false;
 }
+
+// -*-
 Str NLisp::to_string(TokenKind kind){
     //! @todo
     return "";
