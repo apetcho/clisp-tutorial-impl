@@ -2264,11 +2264,12 @@ public:
     static TokenKind to_kind(const Str& tok);
 
     Self eval(const Vec<Self>& argv);
+    static Self eval(Env& env, const Self& self);
 
 private:
     Env m_runtime;
     Str input(void);
-    void eval_args(Vec<Self>& argv);
+    static void eval_args(Env& env, Vec<Self>& argv);
 
 public:
     static Self cfun_integer(const Vec<Self>& argv);
@@ -3347,12 +3348,19 @@ Str NLisp::input(void){
 }
 
 // -*-
-void NLisp::eval_args(Vec<Self>& argv){
-    //! @todo
+void NLisp::eval_args(Env& env, Vec<Self>& argv){
+    for(usize i=0; i < argv.size(); i++){
+        argv[i] = eval(env, argv[i]);
+    }
     return;
 }
 
 Self NLisp::eval(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
+
+Self NLisp::eval(Env& env, const Self& self){
     //! @todo
     return nullptr;
 }
