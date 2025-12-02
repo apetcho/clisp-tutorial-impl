@@ -3355,9 +3355,93 @@ void NLisp::eval_args(Env& env, Vec<Self>& argv){
     return;
 }
 
+// -*-
 Self NLisp::eval(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    Vec<Self> vec{};
+    auto isLiteralFn = [](const Self& self){
+        if(self->is_number() || self->is_string()){ return true; }
+        return false;
+    };
+    auto isParenFn = [](const Symbol& sym){
+        if(sym==Symbol("(") || sym==Symbol(")")){ return true; }
+        return false;
+    };
+
+    auto start = argv.cbegin();
+    auto end = argv.cend();
+    for(auto iter=start; iter!=end; iter++){
+        auto item = *iter;
+        if(item->is_nil()){
+            // vec.push_back(std::move(item));
+            continue;
+        }else if(isLiteralFn(item)){// string or numbers
+            vec.push_back(std::move(item));
+        }else if(item->is_symbol()){// free-variable
+            auto sym = *dynamic_cast<Symbol*>(item.get());
+            if(isParenFn(sym)){
+                std::stringstream stream;
+                stream << "unexpected variable name: " << std::quoted(sym.str());
+                throw ValueError(stream.str());
+            }
+            vec.push_back(NLisp::eval(this->m_runtime, item));
+        }else if(item->is_list()){// function call or special form application
+            auto xs = *dynamic_cast<List*>(item.get());
+            // (symbol ...)
+            if(xs.len() < 3){
+                std::stringstream stream;
+                stream << "invalid function call or special form application in the expression:\n";
+                stream << item->repr();
+                throw SyntaxError(stream.str());
+            }
+            auto xvec = xs.as_vec();
+            if(!xvec[0]->is_symbol() && !xvec[xs.len()-1]->is_symbol()){
+                std::stringstream stream;
+                stream << "invalid function call or special form application in the expression:\n";
+                stream << item->repr();
+                throw SyntaxError(stream.str());
+            }
+            auto fst = *dynamic_cast<Symbol*>(xvec[0].get());
+            auto lst = *dynamic_cast<Symbol*>(xvec[1].get());
+            if(fst != Symbol("(") && lst != Symbol(")")){
+                std::stringstream stream;
+                stream << "invalid function call or special form application in the expression:\n";
+                stream << item->repr();
+                throw SyntaxError(stream.str());
+            }
+            xvec = Vec<Self>(xvec.cbegin()+1, xvec.cend()-1);
+            if(!xvec[0]->is_symbol()){
+                std::stringstream stream;
+                stream << "invalid function call or special form application in the expression:\n";
+                stream << item->repr();
+                throw SyntaxError(stream.str());
+            }
+            auto sym = *dynamic_cast<Symbol*>(xvec[0].get());
+            auto func = this->m_runtime.get(sym.str());
+            if(!func->is_callable()){
+                std::stringstream stream;
+                stream << "invalid function call or special form application in the expression:\n";
+                stream << item->repr() << "\n";
+                stream << sym.str() << " is not a callable";
+                throw SyntaxError(stream.str());
+            }
+            auto args = Vec<Self>(xvec.cbegin()+1, xvec.cend());
+            NLisp::eval_args(this->m_runtime, args);
+            if(NLisp::is_keyword(sym.str())){
+                auto sform = dynamic_cast<Callable*>(func);
+                vec.push_back(sform->call(*this, args));
+            }else{
+                auto fun = dynamic_cast<Callable*>(func);
+                vec.push_back(fun->call(args));
+            }
+        }else{ //
+            std::stringstream stream;
+            stream << "an error occurred in the expression:\n";
+            stream << item->repr();
+            throw Error(stream.str());
+        }
+    }
+    
+    return (vec.size()==0 ? share() : std::move(vec[vec.size()-1]));
 }
 
 Self NLisp::eval(Env& env, const Self& self){
