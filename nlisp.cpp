@@ -2202,6 +2202,38 @@ inline Self share(Macro&& macro){
 }
 
 // -*-
+inline Self share(Object* self){
+    if(self->is_nil()){
+        return share();
+    }else if(self->is_number()){
+        auto num = *dynamic_cast<Number*>(self);
+        return share(num);
+    }else if(self->is_string()){
+        auto str = *dynamic_cast<String*>(self);
+        return share(str);
+    }else if(self->is_symbol()){
+        auto sym = *dynamic_cast<Symbol*>(self);
+        return share(sym);
+    }else if(self->is_list()){
+        auto xs = *dynamic_cast<List*>(self);
+        return share(xs);
+    }else if(self->is_macro()){
+        auto macro = *dynamic_cast<Macro*>(self);
+        return share(macro);
+    }else if(self->is_function()){
+        auto func = *dynamic_cast<Function*>(self);
+        return share(func);
+    }else if(self->is_lambda()){
+        auto lambda = *dynamic_cast<Lambda*>(self);
+        return share(lambda);
+    }else{
+        std::stringstream stream;
+        stream << "Type " << std::quoted(self->type().str()) << " not processed";
+        throw Error(stream.str());
+    }
+}
+
+// -*-
 class Parser final{
 public:
     explicit Parser() noexcept = default;
@@ -3446,6 +3478,19 @@ Self NLisp::eval(const Vec<Self>& argv){
 
 Self NLisp::eval(Env& env, const Self& self){
     //! @todo
+    auto isLiteral = [](const Self& arg){
+        if(arg->is_number() && arg->is_string()){ return true; }
+        return false;
+    };
+    if(self->is_nil()){
+        return share();
+    }else if(isLiteral(self)){
+        return std::move(self);
+    }else if(self->is_symbol()){
+        auto sym = dynamic_cast<Symbol*>(self.get());
+        auto ans = env.get(sym->str());
+    }else{
+    }
     return nullptr;
 }
 
