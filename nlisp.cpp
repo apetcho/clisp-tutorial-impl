@@ -3489,9 +3489,12 @@ Self NLisp::eval(Env& env, const Self& self){
     }else if(self->is_symbol()){
         auto sym = dynamic_cast<Symbol*>(self.get());
         auto ans = env.get(sym->str());
+        return share(ans);
     }else{
+        std::stringstream stream;
+        stream << std::quoted(self->type().str()) << " is not an atom";
+        throw Error(stream.str());
     }
-    return nullptr;
 }
 
 Self NLisp::cfun_integer(const Vec<Self>& argv){
