@@ -3477,7 +3477,6 @@ Self NLisp::eval(const Vec<Self>& argv){
 }
 
 Self NLisp::eval(Env& env, const Self& self){
-    //! @todo
     auto isLiteral = [](const Self& arg){
         if(arg->is_number() && arg->is_string()){ return true; }
         return false;
