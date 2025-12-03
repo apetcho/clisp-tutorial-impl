@@ -93,6 +93,13 @@ using Dict = std::map<Str, Self>;
 using CFun = Self (*)(const Vec<Self>&);
 using KFun = Self (*)(NLisp&, const Vec<Self>&);
 
+
+static std::map<Str, Str> ekaDoc{};
+// -*-
+static inline void add_doc(const Str& key, const Str& docstr){
+    ekaDoc[key] = docstr;
+}
+
 // -*----------------------*-
 // -*- Builtin Exceptions -*-
 // -*----------------------*-
@@ -2302,6 +2309,12 @@ private:
     Env m_runtime;
     Str input(void);
     static void eval_args(Env& env, Vec<Self>& argv);
+    static void check_type(bool pred, Self& self);
+    static void check_type(bool pred, const Str& msg);
+    static void check_type(bool pred, Self& self, const Str& msg);
+    static void check_value(bool pred, const Str& msg);
+    static void check_value(bool pred, const Self& self, const Str& msg);
+    static void check_runtime(const Str& key, Self& result, const Env& env);
 
 public:
     static Self cfun_integer(const Vec<Self>& argv);
@@ -3151,6 +3164,8 @@ NLisp::~NLisp(){}
 void NLisp::init_env(void){
     //NLisp::prelude = Env();
     NLisp::prelude.add("pi", Number(3.141592653589793));
+    //! @todo: Add symbols: Error, ValueError, SyntaxError, TypeError, RuntimeError, ...
+    // -*-
     // -*-
     NLisp::prelude.add("import", NLisp::kfun_import);
     NLisp::prelude.add("var", NLisp::kfun_var);
@@ -3496,10 +3511,104 @@ Self NLisp::eval(Env& env, const Self& self){
     }
 }
 
-Self NLisp::cfun_integer(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+// -*-
+void NLisp::check_type(bool pred, Self& self){
+    //!@todo
 }
+
+// -*-
+void NLisp::check_type(bool pred, const Str& msg){
+    //!@todo
+}
+
+// -*-
+void NLisp::check_type(bool pred, Self& self, const Str& msg){
+    //!@todo
+}
+
+// -*-
+void NLisp::check_value(bool pred, const Str& msg){
+    //!@todo
+}
+
+// -*-
+void NLisp::check_value(bool pred, const Self& self, const Str& msg){
+    //!@todo
+}
+
+// -*-
+void NLisp::check_runtime(const Str& key, Self& result, const Env& env){
+    //!@todo
+}
+
+/**
+ * @brief convert a literal (i.e number or string) to an integer value.
+ * 
+ * @param argv argument list containing the actual literal
+ * @return integer value
+ * @example
+ *  (integer 3.14)          ; 3
+ *  (integer "2010")        ; 2012
+ *  (integer "number")      ; TypeError
+ *  (integer 2)             ; 2
+ */
+Self NLisp::cfun_integer(const Vec<Self>& argv){
+    std::stringstream info;
+    info << "Convert a number or a numeric string to an integer\n" << std::endl;
+    info << "Example:\n";
+    info << " (integer 3.14)          ;-> 3\n";
+    info << " (integer \"2012\")      ;-> 2012\n";
+    info << " (integer 2)             ;-> 2\n";
+    info << " (integer \"hello\")     ;-> error\n";
+    add_doc("integer", info.str());
+    auto pred = (argv.size() == 1);
+    std::stringstream stream;
+    stream << "expect 1 argument but got " << argv.size();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    pred = (self->is_number() || self->is_string());
+    stream.flush();
+    stream << "invalid argument type.\nExpect a number or string value but got ";
+    stream << self->type().str();
+    NLisp::check_type(pred, stream.str());
+    Number num{};
+    if(self->is_number()){
+        num = *dynamic_cast<Number*>(self.get());
+    }else{
+        auto str = *dynamic_cast<String*>(self.get());
+        auto isfloating = [](const Str& xstr){
+            bool tst = (
+                xstr.find('.') != Str::npos ||
+                xstr.find('e') != Str::npos ||
+                xstr.find('E') != Str::npos
+            );
+            return tst;
+        };
+        size_t size{};
+        if(isfloating(str)){
+            try{
+                auto xval = std::stod(str, &size);
+                if(size != str.len()){
+                    auto emsg = "'" + self->str() + "' is not a numeric string";
+                    throw ValueError(emsg);
+                }
+                num = Number(xval);
+            }catch(const ValueError& err){
+                throw ValueError(err.what());
+            }catch(const std::invalid_argument& err){
+                throw ValueError(err.what());
+            }catch(const std::out_of_range& err){
+                throw ValueError(err.what());
+            }catch(...){
+                throw Error("`integer`: invalid application of `integer'");
+            }
+        }
+    }
+
+    return share(num);
+}
+
+// -*-
 Self NLisp::cfun_float(const Vec<Self>& argv){
     //! @todo
     return nullptr;
