@@ -52,7 +52,8 @@
     NLISP_DEF(SQuote, "'")          \
     NLISP_KEYWORDS()
 
-
+#define NLISP_ADD_DOC(key, info)    \
+    ekaDoc[key] = info;
 
 namespace fs = std::filesystem;
 
@@ -96,9 +97,9 @@ using KFun = Self (*)(NLisp&, const Vec<Self>&);
 
 static std::map<Str, Str> ekaDoc{};
 // -*-
-static inline void add_doc(const Str& key, const Str& docstr){
-    ekaDoc[key] = docstr;
-}
+// static inline void add_doc(const Str& key, const Str& docstr){
+//     ekaDoc[key] = docstr;
+// }
 
 // -*----------------------*-
 // -*- Builtin Exceptions -*-
@@ -3541,26 +3542,19 @@ void NLisp::check_runtime(const Str& key, Self& result, const Env& env){
     //!@todo
 }
 
-/**
- * @brief convert a literal (i.e number or string) to an integer value.
- * 
- * @param argv argument list containing the actual literal
- * @return integer value
- * @example
- *  (integer 3.14)          ; 3
- *  (integer "2010")        ; 2012
- *  (integer "number")      ; TypeError
- *  (integer 2)             ; 2
- */
+// -*-
+static
+Str integerInfo = "Convert a number or a numeric string to an integer\n\n"
+    "Example:\n"
+    "   (integer 3.14)          ;-> 3\n"
+    "   (integer \"2012\")      ;-> 2012\n"
+    "   (integer 2)             ;-> 2\n"
+    "   (integer \"hello\")     ;-> error\n";
+
 Self NLisp::cfun_integer(const Vec<Self>& argv){
-    std::stringstream info;
-    info << "Convert a number or a numeric string to an integer\n" << std::endl;
-    info << "Example:\n";
-    info << " (integer 3.14)          ;-> 3\n";
-    info << " (integer \"2012\")      ;-> 2012\n";
-    info << " (integer 2)             ;-> 2\n";
-    info << " (integer \"hello\")     ;-> error\n";
-    add_doc("integer", info.str());
+    // std::stringstream info;
+    
+    // add_doc("integer", info.str());
     auto pred = (argv.size() == 1);
     std::stringstream stream;
     stream << "expect 1 argument but got " << argv.size();
