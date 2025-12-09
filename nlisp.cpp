@@ -3810,7 +3810,7 @@ Self NLisp::cfun_isString(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str isSymbolDoc = "(symbol? arg)\nCheck whether arg is a string\n\n"
+static Str isSymbolDoc = "(symbol? arg)\nCheck whether arg is a symbol\n\n"
     "Examples:\n"
     "---------\n"
     "   (symbol? 1)        ;-> false\n"
@@ -3830,15 +3830,15 @@ Self NLisp::cfun_isSymbol(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str isListDoc = "(list? arg)\nCheck whether arg is a string\n\n"
+static Str isListDoc = "(list? arg)\nCheck whether arg is a list\n\n"
     "Examples:\n"
     "---------\n"
     "   (list? 1)               ;-> false\n"
     "   (list? 1.2)             ;-> false\n"
     "   (list? nil)             ;-> true\n"
     "   (list? name)            ;-> false\n"
-    "   (var x (list 1 2 3))    ;-> (1 2 3)"
-    "   (list? x)               ;-> true";
+    "   (var x (list 1 2 3))    ;-> (1 2 3)\n"
+    "   (list? x)               ;-> true\n";
 Self NLisp::cfun_isList(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
     std::stringstream stream;
@@ -3852,10 +3852,35 @@ Self NLisp::cfun_isList(const Vec<Self>& argv){
     return share("false", true);
 }
 
+static Str isCallableDoc = "(callable? arg)\nCheck whether arg is a callable\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (callable? -)                   ;-> true\n"
+    "   (callable? +)                   ;-> true\n"
+    "   (callable? nil)                 ;-> false\n"
+    "   (callable? 1)                   ;-> false\n"
+    "   (fun axpy(a x y) (+ (* a x) y)) ;-> axpy\n"
+    "   (callable? axpy)                ;-> true\n"
+    "   (macro adder(x y)\n"
+    "       (cond\n"
+    "           ((and (number? x) (number? y)) (+ x y))\n"
+    "           ((and (string? x) (string? y)) (concat x y))\n"
+    "           ((and (list? x) (list? y) (concat x y)))\n"
+    "           (true (panic \"incompatible arguments types\")))    ;-> adder\n"
+    "   (callable? adder)               ;-> true\n";
 Self NLisp::cfun_isCallable(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`callable?`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    if(self->is_callable()){
+        return share("true", true);
+    }
+    return share("false", true);
 }
+
 Self NLisp::cfun_isBuiltin(const Vec<Self>& argv){
     //! @todo
     return nullptr;
