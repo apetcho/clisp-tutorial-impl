@@ -3997,10 +3997,27 @@ Self NLisp::cfun_isMacro(const Vec<Self>& argv){
     return share("false", true);
 }
 
+static Str typeofDoc = "(typeof arg)\nReturn they type of arg\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (typeof name)                    ;-> symbol\n"
+    "   (typeof var)                     ;-> keyword\n"
+    "   (typeof +)                       ;-> builtin\n"
+    "   (typeof nil)                     ;-> nil\n"
+    "   (typeof \"1\")                   ;-> string\n"
+    "   (fun axpy(a x y) (+ (* a x) y))  ;-> axpy\n"
+    "   (typeof axpy)                    ;-> function\n";
 Self NLisp::cfun_typeof(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`typeof`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    auto sym = self->type();
+    return share(sym);
 }
+
 Self NLisp::cfun_add(const Vec<Self>& argv){
     //! @todo
     return nullptr;
