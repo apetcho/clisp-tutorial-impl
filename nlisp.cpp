@@ -3535,8 +3535,8 @@ void NLisp::check_runtime(const Str& key, Self& result, const Env& env){
 // -*-
 static
 Str integerInfo = "(integer arg)\nConvert a number or a numeric string to an integer\n\n"
-    "Example:\n"
-    "--------\n"
+    "Examples:\n"
+    "---------\n"
     "   (integer 3.14)          ;-> 3\n"
     "   (integer \"2012\")      ;-> 2012\n"
     "   (integer 2)             ;-> 2\n"
@@ -3546,12 +3546,12 @@ Str integerInfo = "(integer arg)\nConvert a number or a numeric string to an int
 Self NLisp::cfun_integer(const Vec<Self>& argv){
     auto pred = (argv.size() == 1);
     std::stringstream stream;
-    stream << "expect 1 argument but got " << argv.size();
+    stream << "`integer`: expect 1 argument but got " << argv.size();
     stream.flush();
     NLisp::check_value(pred, stream.str());
     auto self = argv[0];
     pred = (self->is_number() || self->is_string());
-    stream << "invalid argument type.\nExpect a number or string value but got ";
+    stream << "`integer`: invalid argument type.\nExpect a number or string value but got ";
     stream << self->type().str();
     NLisp::check_type(pred, stream.str());
     i64 num{};
@@ -3573,7 +3573,7 @@ Self NLisp::cfun_integer(const Vec<Self>& argv){
             try{
                 auto xval = std::stod(str, &size);
                 if(size != str.len()){
-                    auto emsg = "'" + self->str() + "' is not a numeric string";
+                    auto emsg = "`integer`: '" + self->str() + "' is not a numeric string";
                     throw ValueError(emsg);
                 }
                 num = static_cast<i64>(xval);
@@ -3584,13 +3584,13 @@ Self NLisp::cfun_integer(const Vec<Self>& argv){
             }catch(const std::out_of_range& err){
                 throw ValueError(err.what());
             }catch(...){
-                throw Error("invalid application of `integer'");
+                throw Error("`integer`: invalid application of `integer'");
             }
         }else{
             try{
                 auto xval = std::stoll(str, &size);
                 if(size != str.len()){
-                    auto emsg = "'" + self->str() + "' is not a numeric string";
+                    auto emsg = "`integer`: '" + self->str() + "' is not a numeric string";
                     throw ValueError(emsg);
                 }
                 num = static_cast<i64>(xval);
@@ -3601,7 +3601,7 @@ Self NLisp::cfun_integer(const Vec<Self>& argv){
             }catch(const std::out_of_range& err){
                 throw ValueError(err.what());
             }catch(...){
-                throw Error("invalid application of `integer'");
+                throw Error("`integer`: invalid application of `integer'");
             }
         }
     }
@@ -3611,8 +3611,8 @@ Self NLisp::cfun_integer(const Vec<Self>& argv){
 
 // -*-
 static Str floatInfo = "(float arg)\nConvert a number or string to a float\n\n"
-    "Example:\n"
-    "--------\n"
+    "Examples:\n"
+    "---------\n"
     "   (float 3.14)        ;-> 3.14\n"
     "   (flaot 2)           ;-> 2.0\n"
     "   (float \"2.72\")    ;-> 2.72\n"
@@ -3621,12 +3621,12 @@ static Str floatInfo = "(float arg)\nConvert a number or string to a float\n\n"
 Self NLisp::cfun_float(const Vec<Self>& argv){
     auto pred = (argv.size() == 1);
     std::stringstream stream;
-    stream << "expect 1 argument but got " << argv.size();
+    stream << "`float`: expect 1 argument but got " << argv.size();
     stream.flush();
     NLisp::check_value(pred, stream.str());
     auto self = argv[0];
     pred = (self->is_number() || self->is_string());
-    stream << "invalid argument type.\nExpect a number or string value but got ";
+    stream << "`float`: invalid argument type.\nExpect a number or string value but got ";
     stream << self->type().str();
     NLisp::check_type(pred, stream.str());
     f64 num{};
@@ -3648,7 +3648,7 @@ Self NLisp::cfun_float(const Vec<Self>& argv){
             try{
                 auto xval = std::stod(str, &size);
                 if(size != str.len()){
-                    auto emsg = "'" + self->str() + "' is not a numeric string";
+                    auto emsg = "`float`: '" + self->str() + "' is not a numeric string";
                     throw ValueError(emsg);
                 }
                 num = static_cast<f64>(xval);
@@ -3659,13 +3659,13 @@ Self NLisp::cfun_float(const Vec<Self>& argv){
             }catch(const std::out_of_range& err){
                 throw ValueError(err.what());
             }catch(...){
-                throw Error("invalid application of `float'");
+                throw Error("`float`: invalid application of `float'");
             }
         }else{
             try{
                 auto xval = std::stoll(str, &size);
                 if(size != str.len()){
-                    auto emsg = "'" + self->str() + "' is not a numeric string";
+                    auto emsg = "`float`: '" + self->str() + "' is not a numeric string";
                     throw ValueError(emsg);
                 }
                 num = static_cast<f64>(xval);
@@ -3676,7 +3676,7 @@ Self NLisp::cfun_float(const Vec<Self>& argv){
             }catch(const std::out_of_range& err){
                 throw ValueError(err.what());
             }catch(...){
-                throw Error("invalid application of `float'");
+                throw Error("`float`: invalid application of `float'");
             }
         }
     }
@@ -3685,8 +3685,8 @@ Self NLisp::cfun_float(const Vec<Self>& argv){
 }
 
 static Str stringInfo = "(string arg)\nConvert an object to string\n\n"
-    "Example:\n"
-    "--------\n"
+    "Examples:\n"
+    "---------\n"
     "   (string 2)              ;-> 2\n"
     "   (string 3.14)           ;-> 3.14\n"
     "   (string (list 1 2 3))   ;-> \"(list 1 2 3)\"\n";
@@ -3694,17 +3694,33 @@ static Str stringInfo = "(string arg)\nConvert an object to string\n\n"
 Self NLisp::cfun_string(const Vec<Self>& argv){
     auto pred = argv.size() == 1;
     std::stringstream stream;
-    stream << "expect 1 argument but got " << argv.size();
+    stream << "`string`: expect 1 argument but got " << argv.size();
     stream.flush();
     NLisp::check_value(pred, stream.str());
     auto self = argv[0];
     return share(self->str());
 }
 
+static Str symbolInfo = "(symbol arg)\nConvert arg to a symbol object.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (symbol \"name\")   ;-> name\n"
+    "   (symbol name)       ;-> name\n"
+    "   (symbol 23.2)       ;-> error...\n";
 Self NLisp::cfun_symbol(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`symbol`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    pred = (self->is_string() || self->is_symbol());
+    stream << "`symbol`: expect a string or a symbol but got ";
+    stream << self->type().str();
+    NLisp::check_type(pred, stream.str());
+    return share(self->str(), true);
 }
+
 Self NLisp::cfun_list(const Vec<Self>& argv){
     //! @todo
     return nullptr;
