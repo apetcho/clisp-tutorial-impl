@@ -3830,10 +3830,28 @@ Self NLisp::cfun_isSymbol(const Vec<Self>& argv){
     return share("false", true);
 }
 
+static Str isListDoc = "(list? arg)\nCheck whether arg is a string\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (list? 1)               ;-> false\n"
+    "   (list? 1.2)             ;-> false\n"
+    "   (list? nil)             ;-> true\n"
+    "   (list? name)            ;-> false\n"
+    "   (var x (list 1 2 3))    ;-> (1 2 3)"
+    "   (list? x)               ;-> true";
 Self NLisp::cfun_isList(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`list?`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    if(self->is_list()){
+        return share("true", true);
+    }
+    return share("false", true);
 }
+
 Self NLisp::cfun_isCallable(const Vec<Self>& argv){
     //! @todo
     return nullptr;
