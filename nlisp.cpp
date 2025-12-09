@@ -3997,7 +3997,7 @@ Self NLisp::cfun_isMacro(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str typeofDoc = "(typeof arg)\nReturn they type of arg\n\n"
+static Str typeofDoc = "(typeof arg)\nReturn the type of arg\n\n"
     "Examples:\n"
     "---------\n"
     "   (typeof name)                    ;-> symbol\n"
@@ -4018,10 +4018,30 @@ Self NLisp::cfun_typeof(const Vec<Self>& argv){
     return share(sym);
 }
 
+static Str addDoc = "(+ x0 x1 ...)\nSum 2 or more numbers\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (+ 1 2)         ;-> 3\n"
+    "   (+ 1 2.3)       ;-> 3.3\n"
+    "   (+ 1 2 3 4 5)   ;-> 15\n"
+    "   (+ 1 \"x\" 3)   ;-> error...\n";
 Self NLisp::cfun_add(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()>=2);
+    std::stringstream stream;
+    stream << "`+`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    Number acc{};
+    for(auto self: argv){
+        pred = (self->is_number());
+        stream << "`+`: expect numbers but got " << self->type().str();
+        NLisp::check_type(pred, stream.str());
+        auto num = *dynamic_cast<Number*>(self.get());
+        acc = acc + num;
+    }
+    return share(acc);
 }
+
 Self NLisp::cfun_sub(const Vec<Self>& argv){
     //! @todo
     return nullptr;
