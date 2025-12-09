@@ -3532,7 +3532,7 @@ void NLisp::check_runtime(const Str& key, Self& result, const Env& env){
 
 // -*-
 static
-Str integerInfo = "(integer arg)\nConvert a number or a numeric string to an integer\n\n"
+Str integerDoc = "(integer arg)\nConvert a number or a numeric string to an integer\n\n"
     "Examples:\n"
     "---------\n"
     "   (integer 3.14)          ;-> 3\n"
@@ -3608,7 +3608,7 @@ Self NLisp::cfun_integer(const Vec<Self>& argv){
 }
 
 // -*-
-static Str floatInfo = "(float arg)\nConvert a number or string to a float\n\n"
+static Str floatDoc = "(float arg)\nConvert a number or string to a float\n\n"
     "Examples:\n"
     "---------\n"
     "   (float 3.14)        ;-> 3.14\n"
@@ -3682,7 +3682,7 @@ Self NLisp::cfun_float(const Vec<Self>& argv){
     return share(num);
 }
 
-static Str stringInfo = "(string arg)\nConvert an object to string\n\n"
+static Str stringDoc = "(string arg)\nConvert an object to string\n\n"
     "Examples:\n"
     "---------\n"
     "   (string 2)              ;-> 2\n"
@@ -3699,7 +3699,7 @@ Self NLisp::cfun_string(const Vec<Self>& argv){
     return share(self->str());
 }
 
-static Str symbolInfo = "(symbol arg)\nConvert arg to a symbol object.\n\n"
+static Str symbolDoc = "(symbol arg)\nConvert arg to a symbol object.\n\n"
     "Examples:\n"
     "---------\n"
     "   (symbol \"name\")   ;-> name\n"
@@ -3719,7 +3719,7 @@ Self NLisp::cfun_symbol(const Vec<Self>& argv){
     return share(self->str(), true);
 }
 
-static Str listInfo = "(list arg0 arg1 ...)\nCreate a new list of objects.\n\n"
+static Str listDoc = "(list arg0 arg1 ...)\nCreate a new list of objects.\n\n"
     "Examples:\n"
     "---------\n"
     "   (list)                              ;-> ()\n"
@@ -3730,7 +3730,7 @@ Self NLisp::cfun_list(const Vec<Self>& argv){
     return share(argv);
 }
 
-static Str isIntegerInfo = "(integer? arg)\nCheck whether arg is an integer\n\n"
+static Str isIntegerDoc = "(integer? arg)\nCheck whether arg is an integer\n\n"
     "Examples:\n"
     "---------\n"
     "   (integer? 1)        ;-> true\n"
@@ -3750,7 +3750,7 @@ Self NLisp::cfun_isInteger(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str isFloatInfo = "(float? arg)\nCheck whether arg is a floating point number\n\n"
+static Str isFloatDoc = "(float? arg)\nCheck whether arg is a floating point number\n\n"
     "Examples:\n"
     "---------\n"
     "   (float? 1)        ;-> true\n"
@@ -3770,7 +3770,7 @@ Self NLisp::cfun_isFloat(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str isNumberInfo = "(number? arg)\nCheck whether arg is a number\n\n"
+static Str isNumberDoc = "(number? arg)\nCheck whether arg is a number\n\n"
     "Examples:\n"
     "---------\n"
     "   (number? 1)        ;-> true\n"
@@ -3790,13 +3790,13 @@ Self NLisp::cfun_isNumber(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str isStringInfo = "(string? arg)\nCheck whether arg is a string\n\n"
+static Str isStringDoc = "(string? arg)\nCheck whether arg is a string\n\n"
     "Examples:\n"
     "---------\n"
     "   (string? 1)        ;-> false\n"
     "   (string? 1.2)      ;-> false\n"
-    "   (number? nil)      ;-> false\n"
-    "   (number? \"name\") ;-> true\n";
+    "   (string? nil)      ;-> false\n"
+    "   (string? \"name\") ;-> true\n";
 Self NLisp::cfun_isString(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
     std::stringstream stream;
@@ -3810,10 +3810,26 @@ Self NLisp::cfun_isString(const Vec<Self>& argv){
     return share("false", true);
 }
 
+static Str isSymbolDoc = "(symbol? arg)\nCheck whether arg is a string\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (symbol? 1)        ;-> false\n"
+    "   (symbol? 1.2)      ;-> false\n"
+    "   (symbol? nil)      ;-> true\n"
+    "   (symbol? name)     ;-> true\n";
 Self NLisp::cfun_isSymbol(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`symbol?`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    if(self->is_symbol()){
+        return share("true", true);
+    }
+    return share("false", true);
 }
+
 Self NLisp::cfun_isList(const Vec<Self>& argv){
     //! @todo
     return nullptr;
