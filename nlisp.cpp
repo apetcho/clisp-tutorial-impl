@@ -594,7 +594,7 @@ private:
 // -*-
 class Macro final: public Callable{
 public:
-    explicit Macro(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    explicit Macro(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body) noexcept;
     Macro(const Macro& other) noexcept;
     Macro(Macro&& other) noexcept;
     Macro& operator=(const Macro& other) noexcept;
@@ -612,14 +612,12 @@ public:
     const Symbol& name(void) const;
     const Vec<Symbol>& params(void) const;
     const Vec<Self>& body(void) const;
-    const Env& env(void) const;
     i32 argc(void) const;
 
 private:
     Symbol m_name;
     Vec<Symbol> m_params;
     Vec<Self> m_body;
-    Env m_env;
 };
 
 // ------------------------------------------------------------------*-
@@ -1963,11 +1961,10 @@ const Env& Function::env(void) const{ return this->m_env; }
 i32 Function::argc(void) const{ return this->m_params.size(); }
 
 // -*-
-Macro::Macro(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept
+Macro::Macro(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body) noexcept
 : m_name{Symbol(name)}
 , m_params{params}
 , m_body{body}
-, m_env{env}
 {}
 
 // -*-
@@ -1975,7 +1972,6 @@ Macro::Macro(const Macro& other) noexcept
 : m_name{other.m_name}
 , m_params{other.m_params}
 , m_body{other.m_body}
-, m_env{other.m_env}
 {}
 
 // -*-
@@ -1983,7 +1979,6 @@ Macro::Macro(Macro&& other) noexcept
 : m_name{std::move(other.m_name)}
 , m_params{std::move(other.m_params)}
 , m_body{std::move(other.m_body)}
-, m_env{std::move(other.m_env)}
 {}
 
 // -*-
@@ -1992,7 +1987,6 @@ Macro& Macro::operator=(const Macro& other) noexcept{
         this->m_name = other.m_name;
         this->m_params = other.m_params;
         this->m_body = other.m_body;
-        this->m_env = other.m_env;
     }
     return *this;
 }
@@ -2003,7 +1997,6 @@ Macro& Macro::operator=(Macro&& other) noexcept{
         this->m_name = std::move(other.m_name);
         this->m_params = std::move(other.m_params);
         this->m_body = std::move(other.m_body);
-        this->m_env = std::move(other.m_env);
     }
     return *this;
 }
@@ -2061,9 +2054,6 @@ const Vec<Symbol>& Macro::params(void) const{ return this->m_params; }
 const Vec<Self>& Macro::body(void) const{ return this->m_body; }
 
 // -*-
-const Env& Macro::env(void) const{ return this->m_env; }
-
-// -*-
 i32 Macro::argc(void) const{ return this->m_params.size(); }
 
 
@@ -2111,12 +2101,12 @@ inline Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& e
 }
 
 // -*-
-inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env, bool macro=false){
-    if(macro){
-        return std::make_shared<Macro>(name, params, body, env);
-    }
-
+inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env){
     return std::make_shared<Function>(name, params, body, env);
+}
+
+inline Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body){
+    return std::make_shared<Macro>(name, params, body);
 }
 
 // -*-
@@ -3544,7 +3534,7 @@ void NLisp::check_runtime(const Str& key, Self& result, const Env& env){
 
 // -*-
 static
-Str integerInfo = "Convert a number or a numeric string to an integer\n\n"
+Str integerInfo = "(integer arg)\nConvert a number or a numeric string to an integer\n\n"
     "Example:\n"
     "--------\n"
     "   (integer 3.14)          ;-> 3\n"
@@ -3557,10 +3547,10 @@ Self NLisp::cfun_integer(const Vec<Self>& argv){
     auto pred = (argv.size() == 1);
     std::stringstream stream;
     stream << "expect 1 argument but got " << argv.size();
+    stream.flush();
     NLisp::check_value(pred, stream.str());
     auto self = argv[0];
     pred = (self->is_number() || self->is_string());
-    stream.flush();
     stream << "invalid argument type.\nExpect a number or string value but got ";
     stream << self->type().str();
     NLisp::check_type(pred, stream.str());
@@ -3620,7 +3610,7 @@ Self NLisp::cfun_integer(const Vec<Self>& argv){
 }
 
 // -*-
-static Str floatInfo = "Convert a number or string to a float\n\n"
+static Str floatInfo = "(float arg)\nConvert a number or string to a float\n\n"
     "Example:\n"
     "--------\n"
     "   (float 3.14)        ;-> 3.14\n"
@@ -3632,10 +3622,10 @@ Self NLisp::cfun_float(const Vec<Self>& argv){
     auto pred = (argv.size() == 1);
     std::stringstream stream;
     stream << "expect 1 argument but got " << argv.size();
+    stream.flush();
     NLisp::check_value(pred, stream.str());
     auto self = argv[0];
     pred = (self->is_number() || self->is_string());
-    stream.flush();
     stream << "invalid argument type.\nExpect a number or string value but got ";
     stream << self->type().str();
     NLisp::check_type(pred, stream.str());
@@ -3694,8 +3684,20 @@ Self NLisp::cfun_float(const Vec<Self>& argv){
     return share(num);
 }
 
+static Str stringInfo = "(string arg)\nConvert an object to string\n\n"
+    "Example:\n"
+    "--------\n"
+    "   (string 2)              ;-> 2\n"
+    "   (string 3.14)           ;-> 3.14\n"
+    "   (string (list 1 2 3))   ;-> \"(list 1 2 3)\"\n";
+
 Self NLisp::cfun_string(const Vec<Self>& argv){
-    //! @todo
+    auto pred = argv.size() == 1;
+    std::stringstream stream;
+    stream << "expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
     return nullptr;
 }
 Self NLisp::cfun_symbol(const Vec<Self>& argv){
