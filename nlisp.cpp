@@ -3968,10 +3968,35 @@ Self NLisp::cfun_isFunction(const Vec<Self>& argv){
     return share("false", true);
 }
 
+static Str isMacroDoc = "(macro? arg)\nCheck whether arg is a macro\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (macro? -)                       ;-> false\n"
+    "   (macro? +)                       ;-> false\n"
+    "   (macro? nil)                     ;-> false\n"
+    "   (macro? 1)                       ;-> false\n"
+    "   (fun axpy(a x y) (+ (* a x) y))  ;-> axpy\n"
+    "   (macro? axpy)                    ;-> false\n"
+    "   (macro adder(x y)\n"
+    "       (cond\n"
+    "           ((and (number? x) (number? y)) (+ x y))\n"
+    "           ((and (string? x) (string? y)) (concat x y))\n"
+    "           ((and (list? x) (list? y) (concat x y)))\n"
+    "           (true (panic \"incompatible arguments types\")))    ;-> adder\n"
+    "   (macro? adder)                   ;-> true\n";
 Self NLisp::cfun_isMacro(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`macro?`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    if(self->is_macro()){
+        return share("true", true);
+    }
+    return share("false", true);
 }
+
 Self NLisp::cfun_typeof(const Vec<Self>& argv){
     //! @todo
     return nullptr;
