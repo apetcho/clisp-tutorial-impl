@@ -3750,13 +3750,13 @@ Self NLisp::cfun_isInteger(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str isFloatInfo = "(integer? arg)\nCheck whether arg is an integer\n\n"
+static Str isFloatInfo = "(float? arg)\nCheck whether arg is an integer\n\n"
     "Examples:\n"
     "---------\n"
-    "   (integer? 1)        ;-> true\n"
-    "   (integer? 1.2)      ;-> false\n"
-    "   (integer? nil)      ;-> false\n"
-    "   (integer? name)     ;-> false\n";
+    "   (float? 1)        ;-> false\n"
+    "   (float? 1.2)      ;-> true\n"
+    "   (float? nil)      ;-> false\n"
+    "   (float? name)     ;-> false\n";
 Self NLisp::cfun_isFloat(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
     std::stringstream stream;
@@ -3770,10 +3770,26 @@ Self NLisp::cfun_isFloat(const Vec<Self>& argv){
     return share("false", true);
 }
 
+static Str isNumberInfo = "(number? arg)\nCheck whether arg is an integer\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (number? 1)        ;-> true\n"
+    "   (number? 1.2)      ;-> true\n"
+    "   (number? nil)      ;-> false\n"
+    "   (number? name)     ;-> false\n";
 Self NLisp::cfun_isNumber(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`number?`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    if(self->is_number()){
+        return share("true", true);
+    }
+    return share("false", true);
 }
+
 Self NLisp::cfun_isString(const Vec<Self>& argv){
     //! @todo
     return nullptr;
