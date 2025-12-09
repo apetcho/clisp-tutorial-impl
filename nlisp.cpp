@@ -3698,8 +3698,9 @@ Self NLisp::cfun_string(const Vec<Self>& argv){
     stream.flush();
     NLisp::check_value(pred, stream.str());
     auto self = argv[0];
-    return nullptr;
+    return share(self->str());
 }
+
 Self NLisp::cfun_symbol(const Vec<Self>& argv){
     //! @todo
     return nullptr;
