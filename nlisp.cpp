@@ -3721,10 +3721,17 @@ Self NLisp::cfun_symbol(const Vec<Self>& argv){
     return share(self->str(), true);
 }
 
+static Str listInfo = "(list arg0 arg1 ...)\nCreate a new list of objects.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (list)                              ;-> ()\n"
+    "   (list 1 2 3)                        ;-> (1 2 3)\n"
+    "   (list 'var x 2)                     ;-> ((quote var) x 2)\n"
+    "   (list \"Rust\" \"C++\" \"Python\")  ;-> (Rust C++ Python)\n";
 Self NLisp::cfun_list(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    return share(argv);
 }
+
 Self NLisp::cfun_isInteger(const Vec<Self>& argv){
     //! @todo
     return nullptr;
