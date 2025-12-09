@@ -52,8 +52,6 @@
     NLISP_DEF(SQuote, "'")          \
     NLISP_KEYWORDS()
 
-#define NLISP_ADD_DOC(key, info)    \
-    ekaDoc[key] = info;
 
 namespace fs = std::filesystem;
 
@@ -97,9 +95,9 @@ using KFun = Self (*)(NLisp&, const Vec<Self>&);
 
 static std::map<Str, Str> ekaDoc{};
 // -*-
-// static inline void add_doc(const Str& key, const Str& docstr){
-//     ekaDoc[key] = docstr;
-// }
+static inline void add_doc(const Str& key, const Str& docstr){
+    ekaDoc[key] = docstr;
+}
 
 // -*----------------------*-
 // -*- Builtin Exceptions -*-
@@ -3732,10 +3730,27 @@ Self NLisp::cfun_list(const Vec<Self>& argv){
     return share(argv);
 }
 
+static Str isIntegerInfo = "(integer? arg)\nCheck whether arg is an integer\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (integer? 1)        ;-> true\n"
+    "   (integer? 1.2)      ;-> false\n"
+    "   (integer? nil)      ;-> false\n"
+    "   (integer? name)     ;-> false\n";
+
 Self NLisp::cfun_isInteger(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`integer?`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    if(self->is_integer()){
+        return share("true", true);
+    }
+    return share("false", true);
 }
+
 Self NLisp::cfun_isFloat(const Vec<Self>& argv){
     //! @todo
     return nullptr;
