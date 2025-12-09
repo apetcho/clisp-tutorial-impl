@@ -3881,7 +3881,7 @@ Self NLisp::cfun_isCallable(const Vec<Self>& argv){
     return share("false", true);
 }
 
-static Str isBuiltinDoc = "(builtin? arg)\nCheck whether arg is a callable\n\n"
+static Str isBuiltinDoc = "(builtin? arg)\nCheck whether arg is a builtin function\n\n"
     "Examples:\n"
     "---------\n"
     "   (builtin? -)                        ;-> true\n"
@@ -3910,10 +3910,35 @@ Self NLisp::cfun_isBuiltin(const Vec<Self>& argv){
     return share("false", true);
 }
 
+static Str isClosureDoc = "(closure? arg)\nCheck whether arg is a closure\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (closure? -)                        ;-> true\n"
+    "   (closure? +)                        ;-> true\n"
+    "   (closure? nil)                      ;-> false\n"
+    "   (closure? 1)                        ;-> false\n"
+    "   (fun axpy(a x y) (+ (* a x) y))     ;-> axpy\n"
+    "   (closure? axpy)                     ;-> true\n"
+    "   (macro adder(x y)\n"
+    "       (cond\n"
+    "           ((and (number? x) (number? y)) (+ x y))\n"
+    "           ((and (string? x) (string? y)) (concat x y))\n"
+    "           ((and (list? x) (list? y) (concat x y)))\n"
+    "           (true (panic \"incompatible arguments types\")))    ;-> adder\n"
+    "   (closure? adder)                    ;-> false\n";
 Self NLisp::cfun_isClosure(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    std::stringstream stream;
+    stream << "`closure?`: expect 1 argument but got " << argv.size();
+    stream.flush();
+    NLisp::check_value(pred, stream.str());
+    auto self = argv[0];
+    if(self->is_closure()){
+        return share("true", true);
+    }
+    return share("false", true);
 }
+
 Self NLisp::cfun_isFunction(const Vec<Self>& argv){
     //! @todo
     return nullptr;
