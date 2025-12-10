@@ -4457,7 +4457,7 @@ Self NLisp::cfun_tail(const Vec<Self>& argv){
     return share(ans);
 }
 
-static Str concatDoc = "(concat xs)\nConcatenates two or mor lists or two or more strings.\n\n"
+static Str concatDoc = "(concat xs)\nConcatenates two or more lists or two or more strings.\n\n"
     "Examples:\n"
     "---------\n"
     "   (var xs (list 1 2 3))       ;-> (1 2 3)\n"
@@ -4503,10 +4503,31 @@ Self NLisp::cfun_concat(const Vec<Self>& argv){
     }
 }
 
+static Str lenDoc = "(len xs)\nReturn the length of a list or a string.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2 3))       ;-> (1 2 3)\n"
+    "   (len xs)                    ;-> 3\n"
+    "   (var xs \"Rust\")           ;-> \"Rust\"\n"
+    "   (len xs)                    ;-> 4\n";
 Self NLisp::cfun_len(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    Str msg = "`len`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = (self->is_list() || self->is_string());
+    msg = "`len`: argument must be a list or a string but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    if(self->is_list()){
+        auto xs = *dynamic_cast<List*>(self.get());
+        return share(static_cast<i64>(xs.len()));
+    }else{
+        auto xstr = *dynamic_cast<String*>(self.get());
+        return share(static_cast<i64>(xstr.str().length()));
+    }
 }
+
 Self NLisp::cfun_get(const Vec<Self>& argv){
     //! @todo
     return nullptr;
