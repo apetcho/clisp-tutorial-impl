@@ -2350,6 +2350,7 @@ public:
     static Self cfun_println(const Vec<Self>& argv);
     static Self cfun_eprintln(const Vec<Self>& argv);
     static Self cfun_panic(const Vec<Self>& argv);
+    static Self cfun_repr(const Vec<Self>& argv);
     static Self cfun_input(const Vec<Self>& argv);
     static Self cfun_min(const Vec<Self>& argv);
     static Self cfun_max(const Vec<Self>& argv);
@@ -3219,6 +3220,7 @@ void NLisp::init_env(void){
     NLisp::prelude.add("println", NLisp::cfun_println);
     NLisp::prelude.add("eprintln", NLisp::cfun_eprintln);
     NLisp::prelude.add("panic", NLisp::cfun_panic);
+    NLisp::prelude.add("repr", NLisp::cfun_repr);
     NLisp::prelude.add("input", NLisp::cfun_input);
     NLisp::prelude.add("min", NLisp::cfun_min);
     NLisp::prelude.add("max", NLisp::cfun_max);
@@ -4366,10 +4368,39 @@ Self NLisp::cfun_append(const Vec<Self>& argv){
     return share(vec);
 }
 
+static Str removeDoc = "(remove xs idx)\nRemove an element at index `idx' in the list `xs'.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2 3 4))\n"
+    "   (remove xs 3)     ;-> (1 2 3)\n"
+    "   (remove xs 1)     ;-> (1 3)\n"
+    "   (remove xs 3)     ;-> error...index-out-of-range\n";
 Self NLisp::cfun_remove(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==2);
+    Str msg = "`remove`: expect 2 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = self->is_list();
+    msg = "`remove`: first argument must be a list but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    auto xs = *dynamic_cast<List*>(self.get());
+    auto vec = xs.as_vec();
+    auto pos = argv[1];
+    pred = (pos->is_integer());
+    msg = "`remove`: expect the second argument to be an integer, but got ";
+    msg += pos->type().str();
+    NLisp::check_type(pred, msg);
+    auto idx_ = *dynamic_cast<Number*>(pos.get());
+    auto idx = static_cast<int>(static_cast<i64>(idx_));
+    pred = (idx < 0 || idx > xs.len());
+    msg = "`remove`: index out of range.";
+    NLisp::check_value(pred, msg);
+    auto ptr = vec.begin() + idx;
+    vec.erase(ptr);
+    return share(vec);
 }
+
 Self NLisp::cfun_head(const Vec<Self>& argv){
     //! @todo
     return nullptr;
@@ -4415,6 +4446,10 @@ Self NLisp::cfun_eprintln(const Vec<Self>& argv){
     return nullptr;
 }
 Self NLisp::cfun_panic(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
+Self NLisp::cfun_repr(const Vec<Self>& argv){
     //! @todo
     return nullptr;
 }
