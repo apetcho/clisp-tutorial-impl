@@ -4270,9 +4270,28 @@ Self NLisp::cfun_eq(const Vec<Self>& argv){
     return (xnum == ynum) ? share("true", true) : share("false", true);
 }
 
+static Str neDoc = "(!= x y)\nCheck wheter `x' is not equal to `y'.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (!= 1 2)        ;-> true\n"
+    "   (!= -1 1.0)     ;-> false\n"
+    "   (!= 5 5)        ;-> false\n"
+    "   (!= 7 \"x\")    ;-> error...\n";
 Self NLisp::cfun_ne(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==2);
+    Str msg{};
+    msg = "`!=`: expect 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto x = argv[0];
+    auto y = argv[1];
+    pred = (x->is_number() && y->is_number());
+    msg = "`!=`: arguments must be numbers but got ";
+    msg += x->type().str() + " and " + y->type().str();
+    NLisp::check_value(pred, msg);
+    auto xnum = *dynamic_cast<Number*>(x.get());
+    auto ynum = *dynamic_cast<Number*>(y.get());
+    return (xnum != ynum) ? share("true", true) : share("false", true);
 }
 
 Self NLisp::cfun_pop(const Vec<Self>& argv){
