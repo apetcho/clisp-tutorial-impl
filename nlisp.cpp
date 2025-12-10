@@ -4429,10 +4429,36 @@ Self NLisp::cfun_head(const Vec<Self>& argv){
     return share(ans.get());
 }
 
+/*
+static Str tailDoc = "(tail xs)\nReturn a list of element of the list `xs' except the first.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (symbol Rust)\n"
+    "   (symbol Python)\n"
+    "   (symbol C++)\n"
+    "   (var xs (list 1 2 3 4))\n"
+    "   (var langs (list Rust Python C++))"
+    "   (tail xs)       ;-> (2 3 4)\n"
+    "   (tail langs)    ;-> (Python C++)\n";
+*/
 Self NLisp::cfun_tail(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    Str msg = "`tail`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = self->is_list();
+    msg = "`tail`: argument must be a list but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    auto xs = *dynamic_cast<List*>(self.get());
+    if(xs.len()){
+        return share(Vec<Self>{});
+    }
+    auto vec = xs.as_vec();
+    auto ans = Vec<Self>(vec.begin()+1, vec.end());
+    return share(ans);
 }
+
 Self NLisp::cfun_concat(const Vec<Self>& argv){
     //! @todo
     return nullptr;
