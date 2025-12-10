@@ -3543,15 +3543,14 @@ Str integerDoc = "(integer arg)\nConvert a number or a numeric string to an inte
 // -*-
 Self NLisp::cfun_integer(const Vec<Self>& argv){
     auto pred = (argv.size() == 1);
-    std::stringstream stream;
-    stream << "`integer`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`integer`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     pred = (self->is_number() || self->is_string());
-    stream << "`integer`: invalid argument type.\nExpect a number or string value but got ";
-    stream << self->type().str();
-    NLisp::check_type(pred, stream.str());
+    msg = "`integer`: invalid argument type.\nExpect a number or string value but got ";
+    msg += self->type().str();
+    NLisp::check_type(pred, msg);
     i64 num{};
     if(self->is_number()){
         auto xnum = *dynamic_cast<Number*>(self.get());
@@ -3618,15 +3617,14 @@ static Str floatDoc = "(float arg)\nConvert a number or string to a float\n\n"
 // -*-
 Self NLisp::cfun_float(const Vec<Self>& argv){
     auto pred = (argv.size() == 1);
-    std::stringstream stream;
-    stream << "`float`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`float`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     pred = (self->is_number() || self->is_string());
-    stream << "`float`: invalid argument type.\nExpect a number or string value but got ";
-    stream << self->type().str();
-    NLisp::check_type(pred, stream.str());
+    msg = "`float`: invalid argument type.\nExpect a number or string value but got ";
+    msg += self->type().str();
+    NLisp::check_type(pred, msg);
     f64 num{};
     if(self->is_number()){
         auto xnum = *dynamic_cast<Number*>(self.get());
@@ -3691,10 +3689,9 @@ static Str stringDoc = "(string arg)\nConvert an object to string\n\n"
 
 Self NLisp::cfun_string(const Vec<Self>& argv){
     auto pred = argv.size() == 1;
-    std::stringstream stream;
-    stream << "`string`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`string`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     return share(self->str());
 }
@@ -3707,15 +3704,14 @@ static Str symbolDoc = "(symbol arg)\nConvert arg to a symbol object.\n\n"
     "   (symbol 23.2)       ;-> error...\n";
 Self NLisp::cfun_symbol(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`symbol`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`symbol`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     pred = (self->is_string() || self->is_symbol());
-    stream << "`symbol`: expect a string or a symbol but got ";
-    stream << self->type().str();
-    NLisp::check_type(pred, stream.str());
+    msg = "`symbol`: expect a string or a symbol but got ";
+    msg += self->type().str();
+    NLisp::check_type(pred, msg);
     return share(self->str(), true);
 }
 
@@ -3739,10 +3735,9 @@ static Str isIntegerDoc = "(integer? arg)\nCheck whether arg is an integer\n\n"
     "   (integer? name)     ;-> false\n";
 Self NLisp::cfun_isInteger(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`integer?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`integer?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_integer()){
         return share("true", true);
@@ -3759,10 +3754,9 @@ static Str isFloatDoc = "(float? arg)\nCheck whether arg is a floating point num
     "   (float? name)     ;-> false\n";
 Self NLisp::cfun_isFloat(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`float?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`float?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_float()){
         return share("true", true);
@@ -3779,10 +3773,9 @@ static Str isNumberDoc = "(number? arg)\nCheck whether arg is a number\n\n"
     "   (number? name)     ;-> false\n";
 Self NLisp::cfun_isNumber(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`number?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`number?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_number()){
         return share("true", true);
@@ -3799,10 +3792,9 @@ static Str isStringDoc = "(string? arg)\nCheck whether arg is a string\n\n"
     "   (string? \"name\") ;-> true\n";
 Self NLisp::cfun_isString(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`string?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`string?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_string()){
         return share("true", true);
@@ -3819,10 +3811,9 @@ static Str isSymbolDoc = "(symbol? arg)\nCheck whether arg is a symbol\n\n"
     "   (symbol? name)     ;-> true\n";
 Self NLisp::cfun_isSymbol(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`symbol?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`symbol?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_symbol()){
         return share("true", true);
@@ -3841,10 +3832,9 @@ static Str isListDoc = "(list? arg)\nCheck whether arg is a list\n\n"
     "   (list? x)               ;-> true\n";
 Self NLisp::cfun_isList(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`list?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`list?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_list()){
         return share("true", true);
@@ -3870,10 +3860,9 @@ static Str isCallableDoc = "(callable? arg)\nCheck whether arg is a callable\n\n
     "   (callable? adder)               ;-> true\n";
 Self NLisp::cfun_isCallable(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`callable?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`callable?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_callable()){
         return share("true", true);
@@ -3899,10 +3888,9 @@ static Str isBuiltinDoc = "(builtin? arg)\nCheck whether arg is a builtin functi
     "   (builtin? adder)                    ;-> false\n";
 Self NLisp::cfun_isBuiltin(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`builtin?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`builtin?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_builtin()){
         return share("true", true);
@@ -3928,10 +3916,9 @@ static Str isClosureDoc = "(closure? arg)\nCheck whether arg is a closure\n\n"
     "   (closure? adder)                    ;-> false\n";
 Self NLisp::cfun_isClosure(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`closure?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`closure?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_closure()){
         return share("true", true);
@@ -3957,10 +3944,10 @@ static Str isFunctionDoc = "(function? arg)\nCheck whether arg is a user-defined
     "   (function? adder)                   ;-> false\n";
 Self NLisp::cfun_isFunction(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`function?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg{};
+    msg = "`function?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_closure()){
         return share("true", true);
@@ -3986,10 +3973,10 @@ static Str isMacroDoc = "(macro? arg)\nCheck whether arg is a macro\n\n"
     "   (macro? adder)                   ;-> true\n";
 Self NLisp::cfun_isMacro(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`macro?`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg{};
+    msg = "`macro?`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     if(self->is_macro()){
         return share("true", true);
@@ -4009,10 +3996,10 @@ static Str typeofDoc = "(typeof arg)\nReturn the type of arg\n\n"
     "   (typeof axpy)                    ;-> function\n";
 Self NLisp::cfun_typeof(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
-    std::stringstream stream;
-    stream << "`typeof`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg{};
+    msg = "`typeof`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     auto self = argv[0];
     auto sym = self->type();
     return share(sym);
@@ -4027,15 +4014,16 @@ static Str addDoc = "(+ x0 x1 ...)\nSum 2 or more numbers\n\n"
     "   (+ 1 \"x\" 3)   ;-> error...\n";
 Self NLisp::cfun_add(const Vec<Self>& argv){
     auto pred = (argv.size()>=2);
-    std::stringstream stream;
-    stream << "`+`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg{};
+    msg = "`+`: expect at least 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     Number acc{};
     for(auto self: argv){
         pred = (self->is_number());
-        stream << "`+`: expect numbers but got " << self->type().str();
-        NLisp::check_type(pred, stream.str());
+        msg = "`+`: expect numbers but got ";
+        msg += self->type().str();
+        NLisp::check_type(pred, msg);
         auto num = *dynamic_cast<Number*>(self.get());
         acc = acc + num;
     }
@@ -4052,16 +4040,17 @@ static Str subDoc = "(- x0 x1 ...)\nSubtract 2 or more numbers\n\n"
     "   (- 1 \"x\" 3)   ;-> error...\n";
 Self NLisp::cfun_sub(const Vec<Self>& argv){
     auto pred = (argv.size()>=2);
-    std::stringstream stream;
-    stream << "`-`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg{};
+    msg = "`-`: expect at least 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     Number acc{};
     for(auto i=0; i < argv.size(); i++){
         auto self = argv[i];
         pred = (self->is_number());
-        stream << "`-`: expect numbers but got " << self->type().str();
-        NLisp::check_type(pred, stream.str());
+        msg  = "`-`: expect numbers but got ";
+        msg += self->type().str();
+        NLisp::check_type(pred, msg);
         auto num = *dynamic_cast<Number*>(self.get());
         if(i==0){
             acc = num;
@@ -4072,36 +4061,64 @@ Self NLisp::cfun_sub(const Vec<Self>& argv){
     return share(acc);
 }
 
-static Str mulDoc = "(- x0 x1 ...)\nReturn the product of 2 or more numbers\n\n"
+static Str mulDoc = "(* x0 x1 ...)\nReturn the product of 2 or more numbers\n\n"
     "Examples:\n"
     "---------\n"
-    "   (* 1 2)         ;-> 3\n"
-    "   (* 1 2.3)       ;-> 3.3\n"
-    "   (* 1 2 3 4 5)   ;-> 15\n"
+    "   (* 1 2)         ;-> 2\n"
+    "   (* 1 2.3)       ;-> 2.3\n"
+    "   (* 1 2 3 4 5)   ;-> 120\n"
     "   (* 1 \"x\" 3)   ;-> error...\n";
 Self NLisp::cfun_mul(const Vec<Self>& argv){
     auto pred = (argv.size()>=2);
-    std::stringstream stream;
-    stream << "`*`: expect 1 argument but got " << argv.size();
-    stream.flush();
-    NLisp::check_value(pred, stream.str());
+    Str msg = "`*`: expect at least 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
     Number acc{};
     for(auto i=0; i < argv.size(); i++){
         auto self = argv[i];
         pred = (self->is_number());
-        stream << "`*`: expect numbers but got " << self->type().str();
-        stream.flush();
-        NLisp::check_type(pred, stream.str());
+        msg = "`*`: expect numbers but got ";
+        msg += self->type().str();
+        NLisp::check_type(pred, msg);
         auto num = *dynamic_cast<Number*>(self.get());
         acc = acc * num;
     }
     return share(acc);
 }
 
+static Str divDoc = "(/ x0 x1 ...)\nReturn the product of 2 or more numbers\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (/ 1 2)         ;-> 0\n"
+    "   (/ 1 2.0)       ;-> 0.5\n"
+    "   (/ 1 2. 2)      ;-> 0.25\n"
+    "   (/ 1 \"x\" 3)   ;-> error...\n";
 Self NLisp::cfun_div(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()>=2);
+    Str msg{};
+    msg = "`/`: expect at least 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    Number acc{};
+    for(auto i=0; i < argv.size(); i++){
+        auto self = argv[i];
+        pred = (self->is_number());
+        msg = "`/`: expect numbers but got ";
+        msg += self->type().str();
+        NLisp::check_type(pred, msg);
+        auto num = *dynamic_cast<Number*>(self.get());
+        if(i==0){
+            acc = num;
+            continue;
+        }
+        pred = (num==Number(i64(0)));
+        msg = "`/`: division by zero";
+        NLisp::check_value(pred, msg);
+        acc = acc / num;
+    }
+    return share(acc);
 }
+
 Self NLisp::cfun_mod(const Vec<Self>& argv){
     //! @todo
     return nullptr;
