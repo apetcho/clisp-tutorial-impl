@@ -4119,14 +4119,36 @@ Self NLisp::cfun_div(const Vec<Self>& argv){
     return share(acc);
 }
 
+static Str modDoc = "(% x y)\nReturn the remainder of `x' divided by `y'.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (% 1 2)         ;-> 0\n"
+    "   (% 3 2.0)       ;-> 1.0\n"
+    "   (% 5 2)         ;-> 2\n"
+    "   (% 7 \"x\")     ;-> error...\n";
 Self NLisp::cfun_mod(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==2);
+    Str msg{};
+    msg = "`%`: expect 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto x = argv[0];
+    auto y = argv[1];
+    pred = (x->is_number() && y->is_number());
+    msg = "`%`: argument must be numbers, but got ";
+    NLisp::check_value(pred, msg);
+    msg += x->type().str() + " and " + y->type().str();
+    auto xnum = *dynamic_cast<Number*>(x.get());
+    auto ynum = *dynamic_cast<Number*>(y.get());
+    Number acc = xnum % ynum;
+    return share(acc);
 }
+
 Self NLisp::cfun_lt(const Vec<Self>& argv){
     //! @todo
     return nullptr;
 }
+
 Self NLisp::cfun_le(const Vec<Self>& argv){
     //! @todo
     return nullptr;
