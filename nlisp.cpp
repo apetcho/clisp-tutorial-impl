@@ -4144,7 +4144,7 @@ Self NLisp::cfun_mod(const Vec<Self>& argv){
     return share(acc);
 }
 
-static Str ltDoc = "(< x0 x1 ...)\nReturn the minumum of a series of numbers.\n\n"
+static Str ltDoc = "(< x0 x1 ...)\nReturn the minimum of a series of numbers.\n\n"
     "Examples:\n"
     "---------\n"
     "   (< 1 2)         ;-> 1\n"
@@ -4174,7 +4174,7 @@ Self NLisp::cfun_lt(const Vec<Self>& argv){
     return share(acc);
 }
 
-static Str leDoc = "(<= x0 x1 ...)\nReturn the minumum of a series of numbers.\n\n"
+static Str leDoc = "(<= x0 x1 ...)\nReturn the minimum of a series of numbers.\n\n"
     "Examples:\n"
     "---------\n"
     "   (<= 1 2)         ;-> 1\n"
@@ -4199,15 +4199,41 @@ Self NLisp::cfun_le(const Vec<Self>& argv){
             acc = num;
             continue;
         }
+        acc = (acc <= num) ? acc : num;
+    }
+    return share(acc);
+}
+
+static Str gtDoc = "(> x0 x1 ...)\nReturn the maximum of a series of numbers.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (> 1 2)         ;-> 2\n"
+    "   (> -1 3 2.0)    ;-> 3\n"
+    "   (> 5 2)         ;-> 5\n"
+    "   (> 7 \"x\")     ;-> error...\n";
+Self NLisp::cfun_gt(const Vec<Self>& argv){
+    auto pred = (argv.size()>=2);
+    Str msg{};
+    msg = "`>`: expect at least 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    Number acc{};
+    for(auto i=0; i < argv.size(); i++){
+        auto self = argv[i];
+        pred = (self->is_number());
+        msg = "`>`: expect numbers but got ";
+        msg += self->type().str();
+        NLisp::check_type(pred, msg);
+        auto num = *dynamic_cast<Number*>(self.get());
+        if(i==0){
+            acc = num;
+            continue;
+        }
         acc = (acc > num) ? acc : num;
     }
     return share(acc);
 }
 
-Self NLisp::cfun_gt(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
-}
 Self NLisp::cfun_ge(const Vec<Self>& argv){
     //! @todo
     return nullptr;
