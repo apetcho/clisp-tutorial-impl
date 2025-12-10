@@ -4294,10 +4294,33 @@ Self NLisp::cfun_ne(const Vec<Self>& argv){
     return (xnum != ynum) ? share("true", true) : share("false", true);
 }
 
+static Str popDoc = "(pop xs)\nRemove the last element in the list `xs'.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2 3))\n"
+    "   (pop xs)        ;-> (1 2)\n"
+    "   (pop xs)        ;-> (1)\n"
+    "   (pop xs)        ;-> ()\n"
+    "   (pop xs)        ;-> error...empty list\n";
 Self NLisp::cfun_pop(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    Str msg = "`pop`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = self->is_list();
+    msg = "`pop`: argument must be a list but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    auto xs = *dynamic_cast<List*>(self.get());
+    pred = (xs.len() == 0);
+    msg = "`pop`: cannot pop an empty list.";
+    NLisp::check_value(pred, msg);
+    auto vec = xs.as_vec();
+    int n = xs.len()-1;
+    auto ans = Vec<Self>(vec.begin(), vec.begin()+n);
+    return share(ans);
 }
+
 Self NLisp::cfun_push(const Vec<Self>& argv){
     //! @todo
     return nullptr;
