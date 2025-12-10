@@ -4321,10 +4321,28 @@ Self NLisp::cfun_pop(const Vec<Self>& argv){
     return share(ans);
 }
 
+static Str pushDoc = "(push xs)\nAdd an element to the end of the list `xs'.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2))\n"
+    "   (push xs 3)     ;-> (1 2 3)\n"
+    "   (push xs 4)     ;-> (1 2 3 4)\n"
+    "   (push xs 5)     ;-> (1 2 3 4 5)\n";
 Self NLisp::cfun_push(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==2);
+    Str msg = "`push`: expect 2 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = self->is_list();
+    msg = "`push`: first argument must be a list but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    auto xs = *dynamic_cast<List*>(self.get());
+    auto vec = xs.as_vec();
+    vec.push_back(argv[1]);
+    return share(vec);
 }
+
 Self NLisp::cfun_append(const Vec<Self>& argv){
     //! @todo
     return nullptr;
