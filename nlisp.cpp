@@ -2334,7 +2334,10 @@ public:
     static Self cfun_ge(const Vec<Self>& argv);
     static Self cfun_eq(const Vec<Self>& argv);
     static Self cfun_ne(const Vec<Self>& argv);
-    static Self cfun_cons(const Vec<Self>& argv);
+    static Self cfun_pop(const Vec<Self>& argv);
+    static Self cfun_push(const Vec<Self>& argv);
+    static Self cfun_append(const Vec<Self>& argv);
+    static Self cfun_remove(const Vec<Self>& argv);
     static Self cfun_head(const Vec<Self>& argv);
     static Self cfun_tail(const Vec<Self>& argv);
     static Self cfun_concat(const Vec<Self>& argv);
@@ -3200,7 +3203,10 @@ void NLisp::init_env(void){
     NLisp::prelude.add(">=", NLisp::cfun_ge);
     NLisp::prelude.add("=", NLisp::cfun_eq);
     NLisp::prelude.add("!=", NLisp::cfun_ne);
-    NLisp::prelude.add("cons", NLisp::cfun_cons);
+    NLisp::prelude.add("pop", NLisp::cfun_pop);
+    NLisp::prelude.add("push", NLisp::cfun_push);
+    NLisp::prelude.add("append", NLisp::cfun_append);
+    NLisp::prelude.add("remove", NLisp::cfun_remove);
     NLisp::prelude.add("head", NLisp::cfun_head);
     NLisp::prelude.add("tail", NLisp::cfun_tail);
     NLisp::prelude.add("concat", NLisp::cfun_concat);
@@ -4240,15 +4246,48 @@ Self NLisp::cfun_ge(const Vec<Self>& argv){
     return (xnum >= ynum) ? share("true", true) : share("false", true);
 }
 
+static Str eqDoc = "(== x y)\nCheck wheter `x' is equal to `y'.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (== 1 2)        ;-> false\n"
+    "   (== -1 1.0)     ;-> true\n"
+    "   (== 5 5)        ;-> true\n"
+    "   (== 7 \"x\")    ;-> error...\n";
 Self NLisp::cfun_eq(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==2);
+    Str msg{};
+    msg = "`==`: expect 2 arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto x = argv[0];
+    auto y = argv[1];
+    pred = (x->is_number() && y->is_number());
+    msg = "`==`: arguments must be numbers but got ";
+    msg += x->type().str() + " and " + y->type().str();
+    NLisp::check_value(pred, msg);
+    auto xnum = *dynamic_cast<Number*>(x.get());
+    auto ynum = *dynamic_cast<Number*>(y.get());
+    return (xnum == ynum) ? share("true", true) : share("false", true);
 }
+
 Self NLisp::cfun_ne(const Vec<Self>& argv){
     //! @todo
     return nullptr;
 }
-Self NLisp::cfun_cons(const Vec<Self>& argv){
+
+Self NLisp::cfun_pop(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
+Self NLisp::cfun_push(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
+Self NLisp::cfun_append(const Vec<Self>& argv){
+    //! @todo
+    return nullptr;
+}
+Self NLisp::cfun_remove(const Vec<Self>& argv){
     //! @todo
     return nullptr;
 }
