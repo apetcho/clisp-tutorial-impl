@@ -4408,7 +4408,7 @@ static Str headDoc = "(head xs)\nReturn the first element of the list `xs'.\n\n"
     "   (symbol Python)\n"
     "   (symbol C++)\n"
     "   (var xs (list 1 2 3 4))\n"
-    "   (var langs (list Rust Python C++))"
+    "   (var langs (list Rust Python C++))\n"
     "   (head xs)       ;-> 1\n"
     "   (head langs)    ;-> Rust\n";
 Self NLisp::cfun_head(const Vec<Self>& argv){
@@ -4436,7 +4436,7 @@ static Str tailDoc = "(tail xs)\nReturn a list of element of the list `xs' excep
     "   (symbol Python)\n"
     "   (symbol C++)\n"
     "   (var xs (list 1 2 3 4))\n"
-    "   (var langs (list Rust Python C++))"
+    "   (var langs (list Rust Python C++))\n"
     "   (tail xs)       ;-> (2 3 4)\n"
     "   (tail langs)    ;-> (Python C++)\n";
 Self NLisp::cfun_tail(const Vec<Self>& argv){
@@ -4457,10 +4457,52 @@ Self NLisp::cfun_tail(const Vec<Self>& argv){
     return share(ans);
 }
 
+static Str concatDoc = "(concat xs)\nConcatenates two or mor lists or two or more strings.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2 3))       ;-> (1 2 3)\n"
+    "   (var ys (list 4 5 6))       ;-> (4 5 6)\n"
+    "   (concat xs ys)              ;-> (1 2 3 4 5 6)\n"
+    "   (var xs \"Rust\")           ;-> \"Rust\"\n"
+    "   (var ys \"C++\")            ;-> \"C++\"\n"
+    "   (concat xs \" and \" ys)    ;-> \"Rust and C++\"\n";
 Self NLisp::cfun_concat(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()>=2);
+    Str msg = "`concat`: expect 2 or more arguments but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = (self->is_list() || self->is_string());
+    msg = "`concat`: arguments must be lists or strings but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    if(self->is_list()){
+        auto xs = *dynamic_cast<List*>(self.get());
+        auto vec = xs.as_vec();
+        for(auto i=1; i < argv.size(); i++){
+            self = argv[i];
+            msg = "`concat`: expect argument to be a list.";
+            NLisp::check_type(self->is_list(), msg);
+            xs = *dynamic_cast<List*>(self.get());
+            auto xvec = xs.as_vec();
+            for(const auto x: xvec){
+                vec.push_back(x);
+            }
+        }
+        return share(vec);
+    }else{
+        auto xstr = *dynamic_cast<String*>(self.get());
+        auto str = xstr.str();
+        for(auto i=1; i < argv.size(); i++){
+            self = argv[i];
+            msg = "`concat`: expect argument to be a string.";
+            NLisp::check_type(self->is_string(), msg);
+            xstr = *dynamic_cast<String*>(self.get());
+            str += xstr.str();
+        }
+        return share(str);
+    }
 }
+
 Self NLisp::cfun_len(const Vec<Self>& argv){
     //! @todo
     return nullptr;
