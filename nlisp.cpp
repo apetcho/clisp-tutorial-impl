@@ -4314,7 +4314,7 @@ Self NLisp::cfun_pop(const Vec<Self>& argv){
     msg = "`pop`: argument must be a list but got a " + self->type().str();
     NLisp::check_type(pred, msg);
     auto xs = *dynamic_cast<List*>(self.get());
-    pred = (xs.len() == 0);
+    pred = (xs.len() != 0);
     msg = "`pop`: cannot pop an empty list.";
     NLisp::check_value(pred, msg);
     auto vec = xs.as_vec();
@@ -4393,7 +4393,7 @@ Self NLisp::cfun_remove(const Vec<Self>& argv){
     NLisp::check_type(pred, msg);
     auto idx_ = *dynamic_cast<Number*>(pos.get());
     auto idx = static_cast<int>(static_cast<i64>(idx_));
-    pred = (idx < 0 || idx > xs.len());
+    pred = (idx < 0 && idx >= xs.len());
     msg = "`remove`: index out of range.";
     NLisp::check_value(pred, msg);
     auto ptr = vec.begin() + idx;
@@ -4401,10 +4401,34 @@ Self NLisp::cfun_remove(const Vec<Self>& argv){
     return share(vec);
 }
 
+static Str headDoc = "(head xs)\nReturn the first element of the list `xs'.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (symbol Rust)\n"
+    "   (symbol Python)\n"
+    "   (symbol C++)\n"
+    "   (var xs (list 1 2 3 4))\n"
+    "   (var langs (list Rust Python C++))"
+    "   (head xs)       ;-> 1\n"
+    "   (head langs)    ;-> Rust\n";
 Self NLisp::cfun_head(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    Str msg = "`head`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = self->is_list();
+    msg = "`head`: argument must be a list but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    auto xs = *dynamic_cast<List*>(self.get());
+    pred = (xs.len()!=0);
+    msg = "`head`: empty list.";
+    NLisp::check_value(pred, msg);
+    auto vec = xs.as_vec();
+    auto ans = vec[0];
+    return share(ans.get());
 }
+
 Self NLisp::cfun_tail(const Vec<Self>& argv){
     //! @todo
     return nullptr;
