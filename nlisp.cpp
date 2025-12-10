@@ -4429,7 +4429,6 @@ Self NLisp::cfun_head(const Vec<Self>& argv){
     return share(ans.get());
 }
 
-/*
 static Str tailDoc = "(tail xs)\nReturn a list of element of the list `xs' except the first.\n\n"
     "Examples:\n"
     "---------\n"
@@ -4440,7 +4439,6 @@ static Str tailDoc = "(tail xs)\nReturn a list of element of the list `xs' excep
     "   (var langs (list Rust Python C++))"
     "   (tail xs)       ;-> (2 3 4)\n"
     "   (tail langs)    ;-> (Python C++)\n";
-*/
 Self NLisp::cfun_tail(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
     Str msg = "`tail`: expect 1 argument but got ";
