@@ -4532,7 +4532,7 @@ static Str getDoc = "(get xs idx)\nGet an item at index `idx` from `xs`\nwhere `
     "Examples:\n"
     "---------\n"
     "   (var xs (list 1 2 3))           ;-> (1 2 3)\n"
-    "   (var text \"Hello World!\")\n   ;-> \"Hello World\"\n"
+    "   (var text \"Hello World!\")\n   ;-> \"Hello World!\"\n"
     "   (get xs 0)                      ;-> 1\n"
     "   (get text 4)                    ;-> \"o\"\n";
 Self NLisp::cfun_get(const Vec<Self>& argv){
@@ -4568,10 +4568,57 @@ Self NLisp::cfun_get(const Vec<Self>& argv){
     }
 }
 
+/*
+static Str setDoc = "(set xs idx val)\nUpdate an item at index `idx` from `xs`\nwith value `val` where `xs` is either a list or a string.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2 3))           ;-> (1 2 3)\n"
+    "   (var text \"Hallo World!\")\n   ;-> \"Hallo World!\"\n"
+    "   (set xs 0 4)                    ;-> (4 2 3)\n"
+    "   (set text 2 \"e\")              ;-> \"Hello World!\"\n";
+*/
 Self NLisp::cfun_set(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==3);
+    Str msg = "`set`: expect 3 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = (self->is_list() || self->is_string());
+    msg = "`set`: the first argument must be a list or a string but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    pred = (argv[1]->is_integer());
+    msg = "`set`: the second argument must be an integer, but got " + argv[1]->type().str();
+    NLisp::check_type(pred, msg);
+    auto ival = *dynamic_cast<Number*>(argv[1].get());
+    auto idx = static_cast<i32>(static_cast<i64>(ival));
+    auto val = argv[2];
+    if(self->is_list()){
+        auto xs = *dynamic_cast<List*>(self.get());
+        pred = (idx >= 0 && idx < xs.len());
+        msg = "`set`: index out of range.";
+        NLisp::check_value(pred, msg);
+        auto vec = xs.as_vec();
+        auto ans = vec[idx];
+        vec[idx] = std::move(val);
+        return share(vec);
+    }else{
+        auto xstr = *dynamic_cast<String*>(self.get());
+        auto text = xstr.str();
+        pred = (idx >= 0 && idx < text.length());
+        msg = "`set`: index out of range.";
+        NLisp::check_value(pred, msg);
+        pred = val->is_string();
+        msg = "`set`: expect the last argument to be a string.";
+        NLisp::check_type(pred, msg);
+        auto vtxt = *dynamic_cast<String*>(val.get());
+        auto txt = vtxt.str();
+        text.insert(text.begin()+idx, std::begin(txt), std::end(txt));
+        auto pos = text.begin() + idx + txt.length();
+        text.erase(pos);
+        return share(text);
+    }
 }
+
 Self NLisp::cfun_format(const Vec<Self>& argv){
     //! @todo
     return nullptr;
