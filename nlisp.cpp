@@ -4528,10 +4528,46 @@ Self NLisp::cfun_len(const Vec<Self>& argv){
     }
 }
 
+static Str getDoc = "(get xs idx)\nGet an item at index `idx` from `xs`\nwhere `xs` is either a list or a string.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2 3))           ;-> (1 2 3)\n"
+    "   (var text \"Hello World!\")\n   ;-> \"Hello World\"\n"
+    "   (get xs 0)                      ;-> 1\n"
+    "   (get text 4)                    ;-> \"o\"\n";
 Self NLisp::cfun_get(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==2);
+    Str msg = "`get`: expect 2 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = (self->is_list() || self->is_string());
+    msg = "`get`: the first argument must be a list or a string but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    pred = (argv[1]->is_integer());
+    msg = "`get`: the second argument must be an integer, but got " + argv[1]->type().str();
+    NLisp::check_type(pred, msg);
+    auto ival = *dynamic_cast<Number*>(argv[1].get());
+    auto idx = static_cast<i32>(static_cast<i64>(ival));
+    if(self->is_list()){
+        auto xs = *dynamic_cast<List*>(self.get());
+        pred = (idx >= 0 && idx < xs.len());
+        msg = "`get`: index out of range.";
+        NLisp::check_value(pred, msg);
+        auto vec = xs.as_vec();
+        auto ans = vec[idx];
+        return std::move(ans);
+    }else{
+        auto xstr = *dynamic_cast<String*>(self.get());
+        auto text = xstr.str();
+        pred = (idx >= 0 && idx < text.length());
+        msg = "`get`: index out of range.";
+        NLisp::check_value(pred, msg);
+        auto ans = Str(1, text[idx]);
+        return share(ans);
+    }
 }
+
 Self NLisp::cfun_set(const Vec<Self>& argv){
     //! @todo
     return nullptr;
