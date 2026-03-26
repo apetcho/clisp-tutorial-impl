@@ -1,0 +1,1115 @@
+#include<filesystem>
+#include<algorithm>
+#include<exception>
+#include<stdexcept>
+#include<cstdint>
+#include<iostream>
+#include<sstream>
+#include<fstream>
+#include<variant>
+#include<random>
+#include<string>
+#include<memory>
+#include<vector>
+#include<map>
+
+#define NLISP_KEYWORDS()                            \
+    NLISP_DEF(Var, "var")                           \
+    NLISP_DEF(Let, "let")                           \
+    NLISP_DEF(Define, "define")                     \
+    NLISP_DEF(Fun, "fun")                           \
+    NLISP_DEF(Lambda, "lambda")                     \
+    NLISP_DEF(Macro, "macro")                       \
+    NLISP_DEF(If, "if")                             \
+    NLISP_DEF(While, "while")                       \
+    NLISP_DEF(Cond, "cond")                         \
+    NLISP_DEF(Progn, "progn")                       \
+    NLISP_DEF(Quote, "quote")                       \
+    NLISP_DEF(Quasiquote, "quasiquote")             \
+    NLISP_DEF(Unquote, "unquote")                   \
+    NLISP_DEF(UnquoteSplicinge, "unquote-splicing")
+
+
+#define NLISP_TOKENS()              \
+    NLISP_DEF(INVALID, "INVALID")   \
+    NLISP_DEF(Eof, "EOF")           \
+    NLISP_DEF(LParen, "(")          \
+    NLISP_DEF(RParen, ")")          \
+    NLISP_DEF(SYMBOL, "SYMBOL")     \
+    NLISP_DEF(INT, "INTEGER")       \
+    NLISP_DEF(FLOAT, "FLOAT")       \
+    NLISP_DEF(STRING, "STRING")     \
+    NLISP_DEF(DOT, ".")             \
+    NLISP_DEF(Comma, ",")           \
+    NLISP_DEF(CommaAt, ",@")        \
+    NLISP_DEF(BQuote, "`")          \
+    NLISP_DEF(SQuote, "'")          \
+    NLISP_KEYWORDS()
+
+
+
+namespace fs = std::filesystem;
+
+// -*----------------------------------------------------------------*-
+// -*- begin::namespace::eka                                        -*-
+// -*----------------------------------------------------------------*-
+namespace eka{
+// -
+class NLisp;
+class Object;
+class Nil;
+class Number;
+class String;
+class Symbol;
+class List;
+class Callable;
+class Builtin;
+class KeywordFn;
+class Closure;
+class Lambda;
+class Function;
+class Macro;
+class Env;
+
+using f64 = double;
+using f32 = float;
+using i64 = std::int64_t;
+using u64 = std::uint64_t;
+using i32 = std::int32_t;
+using u32 = std::uint32_t;
+using Str = std::string;
+using usize = std::uint64_t;
+using isize = std::int64_t;
+template<typename T>
+using Vec = std::vector<T>;
+using Self = std::shared_ptr<Object>;
+using Dict = std::map<Str, Self>;
+using CFun = Self (*)(const Vec<Self>&);
+using KFun = Self (*)(NLisp&, const Vec<Self>&);
+
+// -*----------------------*-
+// -*- Builtin Exceptions -*-
+// -*----------------------*-
+class Error : public std::exception{
+public:
+    explicit Error() noexcept = default;
+    explicit Error(const Self& self) noexcept;
+    explicit Error(const Str& msg) noexcept;
+    explicit Error(const Self& self, const Str& msg) noexcept;
+    Error(const Error& other) noexcept;
+    Error(Error&& other) noexcept;
+    virtual ~Error() = default;
+    Error& operator=(const Error& other) noexcept;
+    Error& operator=(Error&& other) noexcept;
+
+    const char* what(void) const noexcept override;
+    virtual Str describe(void) noexcept;
+
+protected:
+    Self m_reason;
+    Str m_msg;
+};
+
+
+class NotImplementedError : public Error{
+public:
+    explicit NotImplementedError() noexcept = default;
+    explicit NotImplementedError(const Str& msg) noexcept;
+    NotImplementedError(const NotImplementedError& other) noexcept;
+    NotImplementedError(NotImplementedError&& other) noexcept;
+    virtual ~NotImplementedError() = default;
+    NotImplementedError& operator=(const NotImplementedError& other) noexcept;
+    NotImplementedError& operator=(NotImplementedError&& other) noexcept;
+    Str describe(void) noexcept override;
+
+};
+
+// -*-
+class ValueError: public Error{
+public:
+    explicit ValueError() noexcept = default;
+    explicit ValueError(const Self& self) noexcept;
+    explicit ValueError(const Str& msg) noexcept;
+    explicit ValueError(const Self& self, const Str& msg) noexcept;
+    ValueError(const ValueError& other) noexcept;
+    ValueError(ValueError&& other) noexcept;
+    virtual ~ValueError() = default;
+    ValueError& operator=(const ValueError& other) noexcept;
+    ValueError& operator=(ValueError&& other) noexcept;
+
+    Str describe(void) noexcept override;
+};
+
+class TypeError : public Error{
+public:
+    explicit TypeError() noexcept = default;
+    explicit TypeError(const Self& self) noexcept;
+    explicit TypeError(const Str& msg) noexcept;
+    explicit TypeError(const Self& self, const Str& msg) noexcept;
+    TypeError(const TypeError& other) noexcept;
+    TypeError(TypeError&& other) noexcept;
+    virtual ~TypeError() = default;
+    TypeError& operator=(const TypeError& other) noexcept;
+    TypeError& operator=(TypeError&& other) noexcept;
+
+    Str describe(void) noexcept override;
+};
+
+// -*-
+class SyntaxError : public Error{
+public:
+    explicit SyntaxError() noexcept = default;
+    explicit SyntaxError(const Self& self) noexcept;
+    explicit SyntaxError(const Str& msg) noexcept;
+    explicit SyntaxError(const Self& self, const Str& msg) noexcept;
+    SyntaxError(const SyntaxError& other) noexcept;
+    SyntaxError(SyntaxError&& other) noexcept;
+    virtual ~SyntaxError() = default;
+    SyntaxError& operator=(const SyntaxError& other) noexcept;
+    SyntaxError& operator=(SyntaxError&& other) noexcept;
+
+    Str describe(void) noexcept override;
+};
+
+// -*-
+class RuntimeError : public Error {
+public:
+    explicit RuntimeError() noexcept = default;
+    explicit RuntimeError(const Self& self) noexcept;
+    explicit RuntimeError(const Str& msg) noexcept;
+    explicit RuntimeError(const Self& self, const Str& msg) noexcept;
+    RuntimeError(const RuntimeError& other) noexcept;
+    RuntimeError(RuntimeError&& other) noexcept;
+    virtual ~RuntimeError() = default;
+    RuntimeError& operator=(const RuntimeError& other) noexcept;
+    RuntimeError& operator=(RuntimeError&& other) noexcept;
+
+    Str describe(void) noexcept override;
+};
+
+enum class TokenKind{
+#define NLISP_DEF(tok, _) tok,
+    NLISP_TOKENS()
+#undef NLISP_DEF
+};
+
+// -*-
+struct Token{
+    TokenKind kind;
+    Str text;
+    i32 row;
+    i32 col;
+    Token() = default;
+    Token(TokenKind kd, Str str): kind{kd}, text{str}, row{-1}, col{-1}{}
+    Token(TokenKind kd, Str str, i32 r, i32 c)
+    : kind{kd}, text{str}, row{r}, col{c}{}
+};
+
+// const char mlispSymbolChars[] = "~!@#$%^&*-_=+:/?<>";
+
+// -*-
+class Env final{
+public:
+    explicit Env() noexcept;
+    explicit Env(const Env& env) noexcept;
+    explicit Env(Env&& env) noexcept;
+    Env& operator=(const Env& env) noexcept;
+    Env& operator=(Env&& env) noexcept;
+    ~Env();
+    Env* parent(void);
+    Env* parent(void) const;
+
+    void add(const Str& key, const Nil& val);
+    void add(const Str& key, const Symbol& val);
+    void add(const Str& key, const String& val);
+    void add(const Str& key, const Number& val);
+    void add(const Str& key, const List& val);
+    void add(const Str& key, const CFun& val);
+    void add(const Str& key, const KFun& val);
+    void add(const Str& key, const Lambda& val);
+    void add(const Str& key, const Function& val);
+    void add(const Str& key, const Macro& val);
+
+    Object* update(const Str& key, const Nil& val);
+    Object* update(const Str& key, const Symbol& val);
+    Object* update(const Str& key, const String& val);
+    Object* update(const Str& key, const Number& val);
+    Object* update(const Str& key, const List& val);
+    Object* update(const Str& key, const CFun& val);
+    Object* update(const Str& key, const KFun& val);
+    Object* update(const Str& key, const Lambda& val);
+    Object* update(const Str& key, const Function& val);
+    Object* update(const Str& key, const Macro& val);
+
+    Object* get(const Str& key) const;
+    Object* find(const Str& key) const;
+    bool contains(void) const;
+
+private:
+    Dict m_bindings;
+    Env* m_parent;
+};
+
+// -*-
+class Object{
+public:
+    virtual ~Object() = default;
+    virtual Symbol type(void) const = 0;
+    virtual bool is_nil(void) const{ return false; }
+    virtual bool is_number(void) const{ return false; }
+    virtual bool is_integer(void) const{ return false; }
+    virtual bool is_float(void) const{ return false; }
+    virtual bool is_symbol(void) const{ return false; }
+    virtual bool is_string(void) const{ return false; }
+    virtual bool is_list(void) const{ return false; }
+    virtual bool is_keyword(void) const{ return false; }
+    virtual bool is_callable(void) const{ return false; }
+    virtual bool is_builtin(void) const{ return false; }
+    virtual bool is_closure(void) const{ return false; }
+    virtual bool is_lambda(void) const{ return false; }
+    virtual bool is_function(void) const{ return false; }
+    virtual bool is_macro(void) const{ return false; }
+    virtual Str str(void) const{
+        throw NotImplementedError("method `str()' is not implement");
+    }
+    virtual Str repr(void) const{
+        throw NotImplementedError("method `repr()' is not implement");
+    }
+
+    bool has_doc(void) const { return this->m_docstr.length() != 0; };
+    const Str& docstr(void) const{ return this->m_docstr; }
+    Str& docstr(void) { return this->m_docstr; }
+
+protected:
+    Str m_docstr{};
+};
+
+// -*-
+class Nil final : public Object{
+public:
+    explicit Nil(void) noexcept = default;
+    Nil(const Nil& other) noexcept = default;
+    Nil(Nil&& other) noexcept = default;
+    Nil& operator=(const Nil& other) noexcept = default;
+    Nil& operator=(Nil&& other) noexcept = default;
+    ~Nil() = default;
+
+    Symbol type(void) const override;
+    bool is_nil(void) const override{ return true; }
+    Str str(void) const override{ return "nil"; }
+    Str repr(void) const override{ return "nil"; }
+};
+
+// -*-
+class Number final : public Object{
+public:
+    explicit Number() noexcept;
+    explicit Number(i64 num) noexcept;
+    explicit Number(f64 num) noexcept;
+    Number(const Number& other) noexcept;
+    Number(Number&& other) noexcept;
+    ~Number();
+    Number& operator=(const Number& other) noexcept;
+    Number& operator=(Number&& other) noexcept;
+
+    Symbol type(void) const override;
+    bool is_number(void) const override{ return true; }
+    bool is_integer(void) const override{ return this->m_floating ? false : true; }
+    bool is_float(void) const override{ return this->m_floating; }
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    operator i64() const;
+    operator i64();
+    operator f64() const;
+    operator f64();
+
+    Number& operator-();
+    friend Number operator+(const Number& lhs, const Number& rhs);
+    friend Number operator-(const Number& lhs, const Number& rhs);
+    friend Number operator*(const Number& lhs, const Number& rhs);
+    friend Number operator/(const Number& lhs, const Number& rhs);
+    friend Number operator%(const Number& lhs, const Number& rhs);
+
+    friend bool operator==(const Number& lhs, const Number& rhs);
+    friend bool operator!=(const Number& lhs, const Number& rhs);
+    friend bool operator<=(const Number& lhs, const Number& rhs);
+    friend bool operator<=(const Number& lhs, const Number& rhs);
+    friend bool operator<(const Number& lhs, const Number& rhs);
+    friend bool operator>(const Number& lhs, const Number& rhs);
+
+private:
+    using Value = std::variant<f64, i64>;
+
+    bool m_floating;
+    Value m_value;
+
+    void get(i64& num);
+    void get(f64& num);
+    void get(i64& num) const;
+    void get(f64& num) const;
+};
+
+// -*-
+class String final : public Object{
+public:
+    explicit String() noexcept;
+    explicit String(const Str& str) noexcept;
+    String(const String& other) noexcept;
+    String(String&& other) noexcept;
+    String& operator=(const String& other) noexcept;
+    String& operator=(String&& other) noexcept;
+    ~String();
+
+    Symbol type(void) const override;
+    bool is_string(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    usize len(void) const;
+
+    friend String operator+(const String& lhs, const String& rhs);
+    friend bool operator==(const String& lhs, const String& rhs);
+    friend bool operator!=(const String& lhs, const String& rhs);
+    friend bool operator<=(const String& lhs, const String& rhs);
+    friend bool operator>=(const String& lhs, const String& rhs);
+    friend bool operator<(const String& lhs, const String& rhs);
+    friend bool operator>(const String& lhs, const String& rhs);
+
+private:
+    Str m_val;
+
+};
+
+// -*-
+class Symbol final : public Object{
+public:
+    explicit Symbol(const Str& val) noexcept;
+    Symbol(const Symbol& other) noexcept;
+    Symbol(Symbol&& other) noexcept;
+    Symbol& operator=(const Symbol& other) noexcept;
+    Symbol& operator=(Symbol&& other) noexcept;
+    ~Symbol();
+
+    Symbol type(void) const override;
+    bool is_symbol(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    friend bool operator==(const Symbol& lhs, const Symbol& rhs);
+    friend bool operator!=(const Symbol& lhs, const Symbol& rhs);
+
+private:
+    Str m_val;
+};
+
+// -*-
+class List final : public Object{
+public:
+    explicit List() noexcept;
+    explicit List(const Vec<Self>& vec) noexcept;
+    List(const List& xs) noexcept;
+    List(List&& xs) noexcept;
+    List& operator=(const List& xs) noexcept;
+    List& operator=(List&& xs) noexcept;
+    ~List();
+
+    Symbol type(void) const override;
+    bool is_nil(void) const override;
+    bool is_list(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    List& reverse(void);
+    List reverse(void) const;
+    usize len(void) const;
+    Vec<Self> as_vec(void) const;
+    Vec<Self> as_vec(void);
+
+    friend List operator+(const List& lhs, const List& rhs);
+
+private:
+    Vec<Self> m_val;
+};
+
+// -*-
+class Callable : public Object{
+public:
+    virtual ~Callable() = default;
+    virtual Self call(const Vec<Self>& argv){
+        throw NotImplementedError("call(argv): not implemenented");
+    }
+    virtual Self call(NLisp& nlisp, const Vec<Self>& argv){
+        throw NotImplementedError("call(env, argv): not implemenented");
+    }
+};
+
+// -*-
+class Builtin final : public Callable{
+public:
+    explicit Builtin(const Str& name, CFun cfun) noexcept;
+    Builtin(const Builtin& other) noexcept;
+    Builtin(Builtin&& other) noexcept;
+    Builtin& operator=(const Builtin& other) noexcept;
+    Builtin& operator=(Builtin&& other) noexcept;
+    ~Builtin();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_builtin(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Self call(const Vec<Self>& argv) override;
+
+private:
+    Symbol m_name;
+    CFun m_cfun;
+};
+
+// -*-
+class KeywordFn final : public Callable{
+public:
+    explicit KeywordFn(const Str& name, KFun kfun) noexcept;
+    KeywordFn(const KeywordFn& other) noexcept;
+    KeywordFn(KeywordFn&& other) noexcept;
+    KeywordFn& operator=(const KeywordFn& other) noexcept;
+    KeywordFn& operator=(KeywordFn&& other) noexcept;
+    ~KeywordFn();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_keyword(void) const override;
+    bool is_closure(void) const override;
+    bool is_lambda(void) const override;
+    bool is_function(void) const override;
+    bool is_macro(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Self call(NLisp& nlisp, const Vec<Self>& argv) override;
+
+private:
+    Symbol m_name;
+    KFun m_kfun;
+};
+
+// -*-
+class Closure : public Callable{
+    // NOTHING
+};
+
+// -*-
+class Lambda final : public Closure{
+public:
+    explicit Lambda(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    Lambda(const Lambda& other) noexcept;
+    Lambda(Lambda&& other) noexcept;
+    Lambda& operator=(const Lambda& other) noexcept;
+    Lambda& operator=(Lambda&& other) noexcept;
+    ~Lambda();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_closure(void) const override;
+    bool is_lambda(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Self call(const Vec<Self>& argv) override;
+
+private:
+    Vec<Symbol> m_params;
+    Vec<Self> m_body;
+    Env m_env;
+};
+
+// -*-
+class Function final : public Closure{
+public:
+    explicit Function(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    Function(const Function& other) noexcept;
+    Function(Function&& other) noexcept;
+    Function& operator=(const Function& other) noexcept;
+    Function& operator=(Function&& other) noexcept;
+    ~Function();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_closure(void) const override;
+    bool is_function(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Self call(const Vec<Self>& argv) override;
+
+private:
+    Vec<Symbol> m_params;
+    Vec<Self> m_body;
+    Env m_env;
+};
+
+// -*-
+class Macro final: public Callable{
+public:
+    explicit Macro(const char* name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env) noexcept;
+    Macro(const Macro& other) noexcept;
+    Macro(Macro&& other) noexcept;
+    Macro& operator=(const Macro& other) noexcept;
+    Macro& operator=(Macro&& other) noexcept;
+    ~Macro();
+
+    Symbol type(void) const override;
+    bool is_callable(void) const override;
+    bool is_macro(void) const override;
+    Str str(void) const override;
+    Str repr(void) const override;
+
+    Vec<Self> expand(const Vec<Self>& argv);
+    Self call(const Vec<Self>& argv) override;
+
+private:
+    Vec<Symbol> m_params;
+    Vec<Self> m_body;
+    Env m_env;
+};
+
+// ------------------------------------------------------------------*-
+// -*- Implementation of Exceptions                                 -*-
+// ------------------------------------------------------------------*-
+Error::Error(const Self& self) noexcept
+: m_reason{self}, m_msg{}
+{}
+
+Error::Error(const Str& msg) noexcept
+: m_reason{nullptr}, m_msg{msg} {}
+
+Error::Error(const Self& self, const Str& msg) noexcept
+: m_reason{self}, m_msg{msg}
+{}
+
+Error::Error(const Error& other) noexcept
+: m_reason{other.m_reason}, m_msg{other.m_msg}
+{}
+
+Error::Error(Error&& other) noexcept
+: m_reason{std::move(other.m_reason)}, m_msg{std::move(other.m_msg)}
+{}
+
+Error& Error::operator=(const Error& other) noexcept{
+    if(this != &other){
+        this->m_reason = other.m_reason;
+        this->m_msg = other.m_msg;
+    }
+    return *this;
+}
+
+Error& Error::operator=(Error&& other) noexcept{
+    if(this != &other){
+        this->m_reason = std::move(other.m_reason);
+        this->m_msg = std::move(other.m_msg);
+    }
+    return *this;
+}
+
+const char* Error::what(void) const noexcept{
+    return this->m_msg.c_str();
+}
+
+Str Error::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "Error: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
+NotImplementedError::NotImplementedError(const Str& msg) noexcept
+: Error(msg)
+{}
+
+// -*-
+NotImplementedError::NotImplementedError(const NotImplementedError& other) noexcept
+: Error(other.m_reason, other.m_msg)
+{}
+
+// -*-
+NotImplementedError::NotImplementedError(NotImplementedError&& other) noexcept
+: Error(std::move(other.m_reason), std::move(other.m_msg))
+{}
+
+// -*-
+NotImplementedError& NotImplementedError::operator=(const NotImplementedError& other) noexcept{
+    if(this != &other){
+        this->m_reason = other.m_reason;
+        this->m_msg = other.m_msg;
+    }
+
+    return *this;
+}
+
+// -*-
+NotImplementedError& NotImplementedError::operator=(NotImplementedError&& other) noexcept{
+    if(this != &other){
+        this->m_reason = std::move(other.m_reason);
+        this->m_msg = std::move(other.m_msg);
+    }
+    return *this;
+}
+
+// -*-
+Str NotImplementedError::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "NotImplementedError: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
+ValueError::ValueError(const Self& self) noexcept
+: Error(self)
+{}
+
+// -*-
+ValueError::ValueError(const Str& msg) noexcept
+: Error(msg)
+{}
+
+// -*-
+ValueError::ValueError(const Self& self, const Str& msg) noexcept
+: Error(self, msg)
+{}
+
+// -*-
+ValueError::ValueError(const ValueError& other) noexcept
+: Error(other.m_reason, other.m_msg)
+{}
+
+// -*-
+ValueError::ValueError(ValueError&& other) noexcept
+: Error(std::move(other.m_reason), std::move(other.m_msg))
+{}
+
+// -*-
+ValueError& ValueError::operator=(const ValueError& other) noexcept{
+    if(this != &other){
+        this->m_reason = other.m_reason;
+        this->m_msg = other.m_msg;
+    }
+    return *this;
+}
+
+// -*-
+ValueError& ValueError::operator=(ValueError&& other) noexcept{
+    if(this != &other){
+        this->m_reason = std::move(other.m_reason);
+        this->m_msg = std::move(other.m_msg);
+    }
+    return *this;
+}
+
+// -*-
+Str ValueError::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "ValueError: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
+TypeError::TypeError(const Self& self) noexcept
+: Error(self)
+{}
+
+TypeError::TypeError(const Str& msg) noexcept
+: Error(msg)
+{}
+
+// -*-
+TypeError::TypeError(const Self& self, const Str& msg) noexcept
+: Error(self, msg)
+{}
+
+// -*-
+TypeError::TypeError(const TypeError& other) noexcept
+: Error(other.m_reason, other.m_msg)
+{}
+
+// -*-
+TypeError::TypeError(TypeError&& other) noexcept
+: Error(std::move(other.m_reason), std::move(other.m_msg))
+{}
+
+// -*-
+TypeError& TypeError::operator=(const TypeError& other) noexcept{
+    if(this != &other){
+        this->m_reason = other.m_reason;
+        this->m_msg = other.m_msg;
+    }
+    return *this;
+}
+
+// -*-
+TypeError& TypeError::operator=(TypeError&& other) noexcept{
+    if(this != &other){
+        this->m_reason = std::move(other.m_reason);
+        this->m_msg = std::move(other.m_msg);
+    }
+    return *this;
+}
+
+// -*-
+Str TypeError::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "TypeError: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
+SyntaxError::SyntaxError(const Self& self) noexcept
+: Error(self)
+{}
+
+// -*-
+SyntaxError::SyntaxError(const Str& msg) noexcept
+: Error(msg)
+{}
+
+// -*-
+SyntaxError::SyntaxError(const Self& self, const Str& msg) noexcept
+: Error(self, msg)
+{}
+
+// -*-
+SyntaxError::SyntaxError(const SyntaxError& other) noexcept
+: Error(other.m_reason, other.m_msg)
+{}
+
+// -*-
+SyntaxError::SyntaxError(SyntaxError&& other) noexcept
+: Error(std::move(other.m_reason), std::move(other.m_msg))
+{}
+
+// -*-
+SyntaxError& SyntaxError::operator=(const SyntaxError& other) noexcept{
+    if(this != &other){
+        this->m_reason = other.m_reason;
+        this->m_msg = other.m_msg;
+    }
+    return *this;
+}
+
+// -*-
+SyntaxError& SyntaxError::operator=(SyntaxError&& other) noexcept{
+    if(this != &other){
+        this->m_reason = std::move(other.m_reason);
+        this->m_msg = std::move(other.m_msg);
+    }
+    return *this;
+}
+
+// -*-
+Str SyntaxError::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "SyntaxError: " << this->m_msg;
+    return stream.str();
+}
+
+// -*-
+RuntimeError::RuntimeError(const Self& self) noexcept
+: Error(self)
+{}
+
+// -*-
+RuntimeError::RuntimeError(const Str& msg) noexcept
+: Error(msg)
+{}
+
+// -*-
+RuntimeError::RuntimeError(const Self& self, const Str& msg) noexcept
+: Error(self, msg)
+{}
+
+// -*-
+RuntimeError::RuntimeError(const RuntimeError& other) noexcept
+: Error(other.m_reason, other.m_msg)
+{}
+
+// -*-
+RuntimeError::RuntimeError(RuntimeError&& other) noexcept
+: Error(std::move(other.m_reason), std::move(other.m_msg))
+{}
+
+// -*-
+RuntimeError& RuntimeError::operator=(const RuntimeError& other) noexcept{
+    if(this != &other){
+        this->m_reason = other.m_reason;
+        this->m_msg = other.m_msg;
+    }
+    return *this;
+}
+
+// -*-
+RuntimeError& RuntimeError::operator=(RuntimeError&& other) noexcept{
+    if(this != &other){
+        this->m_reason = std::move(other.m_reason);
+        this->m_msg = std::move(other.m_msg);
+    }
+    return *this;
+}
+
+// -*-
+Str RuntimeError::describe(void) noexcept{
+    std::stringstream stream;
+    stream << "RuntimeError: " << this->m_msg;
+    return stream.str();
+}
+
+// --------------------------------------------------------------------
+// -*- Implementation of builtin objects                            -*-
+// --------------------------------------------------------------------
+// -*-
+Symbol Nil::type(void) const{ return Symbol("nil"); }
+
+/*
+class Number:: final : public Object{
+public:
+Number::Number() noexcept;
+Number::Number(i64 num) noexcept;
+Number::Number(f64 num) noexcept;
+Number::Number(const Number& other) noexcept;
+Number::Number(Number&& other) noexcept;
+Number::~Number();
+Number& Number::operator=(const Number& other) noexcept;
+Number& Number::operator=(Number&& other) noexcept;
+
+Symbol tNumber::ype(void) const override;
+bool Number::is_number(void) const override{ return true; }
+bool Number::is_integer(void) const override{ return this->m_floating ? false : true; }
+bool Number::is_float(void) const override{ return this->m_floating; }
+Str Number::str(void) const override;
+Str Number::repr(void) const override;
+
+Number::operator i64() const;
+Number::operator i64();
+Number::operator f64() const;
+Number::operator f64();
+
+Number& Number::operator-();
+Number operator+(const Number& lhs, const Number& rhs);
+Number operator-(const Number& lhs, const Number& rhs);
+Number operator*(const Number& lhs, const Number& rhs);
+Number operator/(const Number& lhs, const Number& rhs);
+Number operator%(const Number& lhs, const Number& rhs);
+
+bool operator==(const Number& lhs, const Number& rhs);
+bool operator!=(const Number& lhs, const Number& rhs);
+bool operator<=(const Number& lhs, const Number& rhs);
+bool operator<=(const Number& lhs, const Number& rhs);
+bool operator<(const Number& lhs, const Number& rhs);
+bool operator>(const Number& lhs, const Number& rhs);
+
+private:
+    using Value = std::variant<f64, i64>;
+
+    bool m_floating;
+    Value m_value;
+
+void Number::get(i64& num);
+void Number::get(f64& num);
+void Number::get(i64& num) const;
+void Number::get(f64& num) const;
+};
+
+*/
+
+// -*-
+Self share(void);
+Self share(i64 num);
+Self share(f64 num);
+Self share(usize num);
+Self share(const char* sym);
+Self share(const Str& str);
+Self share(const Vec<Self>& vec);
+Self share(const Str& name, CFun cfun);
+Self share(const Str& name, KFun kfun);
+Self share(const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
+Self share(const Str& name, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
+Self share(const char* macro, const Vec<Symbol>& params, const Vec<Self>& body, const Env& env);
+
+/*
+class Env:: final{
+public:
+Env::Env() noexcept{}
+Env::Env(const Env& env) noexcept{}
+Env::Env(Env&& env) noexcept{}
+Env& Env::operator=(const Env& env) noexcept{}
+Env& Env::operator=(Env&& env) noexcept{}
+Env::~Env(){}
+Env* Env::parent(void){}
+Env* Env::parent(void) const{}
+
+void Env::add(const Str& key, const Nil& val){}
+void Env::add(const Str& key, const Symbol& val){}
+void Env::add(const Str& key, const String& val){}
+void Env::add(const Str& key, const Number& val){}
+void Env::add(const Str& key, const List& val){}
+void Env::add(const Str& key, const CFun& val){}
+void Env::add(const Str& key, const KFun& val){}
+void Env::add(const Str& key, const Lambda& val){}
+void Env::add(const Str& key, const Function& val){}
+void Env::add(const Str& key, const Macro& val){}
+
+Object* Env::update(const Str& key, const Nil& val){}
+Object* Env::update(const Str& key, const Symbol& val){}
+Object* Env::update(const Str& key, const String& val){}
+Object* Env::update(const Str& key, const Number& val){}
+Object* Env::update(const Str& key, const List& val){}
+Object* Env::update(const Str& key, const CFun& val){}
+Object* Env::update(const Str& key, const KFun& val){}
+Object* Env::update(const Str& key, const Lambda& val){}
+Object* Env::update(const Str& key, const Function& val){}
+Object* Env::update(const Str& key, const Macro& val){}
+
+Object* Env::get(const Str& key) const{}
+Object* Env::find(const Str& key) const{}
+bool Env::contains(const Str& key) const{};
+
+private:
+    Dict m_bindings;
+    Env* m_parent;
+};
+*/
+
+// -*-
+class Parser final{
+public:
+    explicit Parser() noexcept = default;
+    explicit Parser(const Str& src) noexcept;
+    explicit Parser(std::ifstream&& stream)noexcept;
+    Parser(const Parser&) = delete;
+    Parser& operator=(const Parser&) = delete;
+    Parser(Parser&& other) noexcept;
+    Parser& operator=(Parser&& other) noexcept;
+    ~Parser() = default;
+
+    Vec<Self> parse(void);
+
+private:
+    Str m_src;
+    i32 m_offset;
+    i32 m_row;
+    i32 m_col;
+
+    bool is_symbol_char(i32 c);
+    void skip_whitespace(void);
+    void skip_comment(void);
+    void advance(i32 idx=1);
+    i32 peek(i32 idx=0);
+    bool match(const Token& token, const Str& sym);
+    bool match(const Token& token, const Symbol& sym);
+    bool is_eof(void);
+    void expect(TokenKind kind);
+    void expect(const Str& sym);
+    Token next_token(void);
+    Self parse_number(void);
+    Self parse_symbol(void);
+    Self parse_string(void);
+    Self parse_list(void);
+};
+
+// -*-
+class NLisp final{
+public:
+    explicit NLisp() noexcept;
+    explicit NLisp(const NLisp& other) noexcept;
+    explicit NLisp(NLisp&& other) noexcept;
+    NLisp& operator=(const NLisp& other) noexcept;
+    NLisp& operator=(NLisp&& other) noexcept;
+    ~NLisp();
+
+    static Env prelude;
+    static Env globalEnv;
+
+    static void init_prelude(void);
+    static void init_global_env(void);
+
+    static void repl(void);
+    static void run(const fs::path& filepath);
+
+private:
+    Env m_runtime;
+
+public:
+    static Self cfun_integer(const Vec<Self>& argv);
+    static Self cfun_float(const Vec<Self>& argv);
+    static Self cfun_string(const Vec<Self>& argv);
+    static Self cfun_symbol(const Vec<Self>& argv);
+    static Self cfun_list(const Vec<Self>& argv);
+    static Self cfun_isInteger(const Vec<Self>& argv);
+    static Self cfun_isFloat(const Vec<Self>& argv);
+    static Self cfun_isNumber(const Vec<Self>& argv);
+    static Self cfun_isString(const Vec<Self>& argv);
+    static Self cfun_isSymbol(const Vec<Self>& argv);
+    static Self cfun_isList(const Vec<Self>& argv);
+    static Self cfun_isCallable(const Vec<Self>& argv);
+    static Self cfun_isBuiltin(const Vec<Self>& argv);
+    static Self cfun_isClosure(const Vec<Self>& argv);
+    static Self cfun_isFunction(const Vec<Self>& argv);
+    static Self cfun_isMacro(const Vec<Self>& argv);
+    static Self cfun_add(const Vec<Self>& argv);
+    static Self cfun_sub(const Vec<Self>& argv);
+    static Self cfun_mul(const Vec<Self>& argv);
+    static Self cfun_div(const Vec<Self>& argv);
+    static Self cfun_mod(const Vec<Self>& argv);
+    static Self cfun_lt(const Vec<Self>& argv);
+    static Self cfun_le(const Vec<Self>& argv);
+    static Self cfun_gt(const Vec<Self>& argv);
+    static Self cfun_ge(const Vec<Self>& argv);
+    static Self cfun_eq(const Vec<Self>& argv);
+    static Self cfun_ne(const Vec<Self>& argv);
+    static Self cfun_cons(const Vec<Self>& argv);
+    static Self cfun_car(const Vec<Self>& argv);
+    static Self cfun_cdr(const Vec<Self>& argv);
+    static Self cfun_concat(const Vec<Self>& argv);
+    static Self cfun_len(const Vec<Self>& argv);
+    static Self cfun_get(const Vec<Self>& argv);
+    static Self cfun_set(const Vec<Self>& argv);
+    static Self cfun_format(const Vec<Self>& argv);
+    static Self cfun_print(const Vec<Self>& argv);
+    static Self cfun_eprint(const Vec<Self>& argv);
+    static Self cfun_println(const Vec<Self>& argv);
+    static Self cfun_eprinln(const Vec<Self>& argv);
+    static Self cfun_panic(const Vec<Self>& argv);
+    static Self cfun_input(const Vec<Self>& argv);
+    static Self cfun_min(const Vec<Self>& argv);
+    static Self cfun_max(const Vec<Self>& argv);
+    static Self cfun_map(const Vec<Self>& argv);
+    static Self cfun_filter(const Vec<Self>& argv);
+    static Self cfun_reduce(const Vec<Self>& argv);
+    static Self cfun_apply(const Vec<Self>& argv);
+    static Self cfun_zip(const Vec<Self>& argv);
+    static Self cfun_random(const Vec<Self>& argv);
+    static Self cfun_linspace(const Vec<Self>& argv);
+    static Self cfun_range(const Vec<Self>& argv);
+    static Self cfun_eval(const Vec<Self>& argv);
+    static Self cfun_help(const Vec<Self>& argv);
+    static Self cfun_macroexpand(const Vec<Self>& argv);
+
+    // -*-
+    static Self kfun_var(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_let(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_define(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_lambda(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_fun(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_macro(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_while(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_if(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_cond(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_progn(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_quasiquote(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_quote(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_unquote(NLisp nlisp, const Vec<Self>& argv);
+    static Self kfun_unquote_splicing(NLisp nlisp, const Vec<Self>& argv);
+};
+
+// -*----------------------------------------------------------------*-
+}//-*- end::namespace::eka                                          -*-
+// -*----------------------------------------------------------------*-
