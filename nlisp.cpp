@@ -4463,9 +4463,9 @@ static Str concatDoc = "(concat xs)\nConcatenates two or more lists or two or mo
     "   (var xs (list 1 2 3))       ;-> (1 2 3)\n"
     "   (var ys (list 4 5 6))       ;-> (4 5 6)\n"
     "   (concat xs ys)              ;-> (1 2 3 4 5 6)\n"
-    "   (var xs \"Rust\")           ;-> \"Rust\"\n"
-    "   (var ys \"C++\")            ;-> \"C++\"\n"
-    "   (concat xs \" and \" ys)    ;-> \"Rust and C++\"\n";
+    "   (var xs \"Rust\")           ;-> Rust\n"
+    "   (var ys \"C++\")            ;-> C++\n"
+    "   (concat xs \" and \" ys)    ;-> Rust and C++\n";
 Self NLisp::cfun_concat(const Vec<Self>& argv){
     auto pred = (argv.size()>=2);
     Str msg = "`concat`: expect 2 or more arguments but got ";
@@ -4508,7 +4508,7 @@ static Str lenDoc = "(len xs)\nReturn the length of a list or a string.\n\n"
     "---------\n"
     "   (var xs (list 1 2 3))       ;-> (1 2 3)\n"
     "   (len xs)                    ;-> 3\n"
-    "   (var xs \"Rust\")           ;-> \"Rust\"\n"
+    "   (var xs \"Rust\")           ;-> Rust\n"
     "   (len xs)                    ;-> 4\n";
 Self NLisp::cfun_len(const Vec<Self>& argv){
     auto pred = (argv.size()==1);
@@ -4532,9 +4532,9 @@ static Str getDoc = "(get xs idx)\nGet an item at index `idx` from `xs`\nwhere `
     "Examples:\n"
     "---------\n"
     "   (var xs (list 1 2 3))           ;-> (1 2 3)\n"
-    "   (var text \"Hello World!\")\n   ;-> \"Hello World!\"\n"
+    "   (var text \"Hello World!\")\n   ;-> Hello World!\n"
     "   (get xs 0)                      ;-> 1\n"
-    "   (get text 4)                    ;-> \"o\"\n";
+    "   (get text 4)                    ;-> o\n";
 Self NLisp::cfun_get(const Vec<Self>& argv){
     auto pred = (argv.size()==2);
     Str msg = "`get`: expect 2 argument but got ";
@@ -4568,15 +4568,13 @@ Self NLisp::cfun_get(const Vec<Self>& argv){
     }
 }
 
-/*
 static Str setDoc = "(set xs idx val)\nUpdate an item at index `idx` from `xs`\nwith value `val` where `xs` is either a list or a string.\n\n"
     "Examples:\n"
     "---------\n"
     "   (var xs (list 1 2 3))           ;-> (1 2 3)\n"
-    "   (var text \"Hallo World!\")\n   ;-> \"Hallo World!\"\n"
+    "   (var text \"Hallo World!\")\n   ;-> Hallo World!\n"
     "   (set xs 0 4)                    ;-> (4 2 3)\n"
-    "   (set text 2 \"e\")              ;-> \"Hello World!\"\n";
-*/
+    "   (set text 2 \"e\")              ;-> Hello World!\n";
 Self NLisp::cfun_set(const Vec<Self>& argv){
     auto pred = (argv.size()==3);
     Str msg = "`set`: expect 3 argument but got ";
@@ -4619,10 +4617,51 @@ Self NLisp::cfun_set(const Vec<Self>& argv){
     }
 }
 
+/*
+static Str formatDoc = "(format fmtstr)\nReturn a formatted string where `fmtstr` is an interpolable string.\n\n"
+    "Examples:\n"
+    "---------\n"
+    "   (var xs (list 1 2 3))           ;-> (1 2 3)\n"
+    "   (var name \"John Doe\")\n       ;-> John Doe\n"
+    "   (format \"Hello {name}\")       ;-> Hello John Doe.\n"
+    "   (format \"The list is: {xs}\")  ;-> The list is: (1 2 3)\n"
+    "   (format \"2 + 2 = {2 + 2}\")    ;-> 2 + 2 = 4\n";
+*/
 Self NLisp::cfun_format(const Vec<Self>& argv){
-    //! @todo
-    return nullptr;
+    auto pred = (argv.size()==1);
+    Str msg = "`format`: expect 1 argument but got ";
+    msg += std::to_string(argv.size());
+    NLisp::check_value(pred, msg);
+    auto self = argv[0];
+    pred = (self->is_string());
+    msg = "`format`: argument must be a string but got a " + self->type().str();
+    NLisp::check_type(pred, msg);
+    auto xstr = *dynamic_cast<String*>(self.get());
+    auto fmtstr = xstr.str();
+    std::stringstream stream;
+    std::stack<char> braces{};
+    auto ptr = std::begin(fmtstr);
+    while(ptr != std::end(fmtstr)){
+        auto c = *ptr;
+        if(c=='{'){
+            braces.push(c);
+            ptr++;
+            
+            Str body{};
+            for(; ptr != std::end(fmtstr); ptr++){
+                c = *ptr;
+                if(c=='}'){
+                    
+                }
+            }
+            continue;
+        }
+        
+    }
+
+    return share(stream.str());
 }
+
 Self NLisp::cfun_print(const Vec<Self>& argv){
     //! @todo
     return nullptr;
